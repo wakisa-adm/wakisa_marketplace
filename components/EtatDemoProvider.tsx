@@ -8,14 +8,26 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { creerCommande as construireCommande } from '@/lib/commande';
+import {
+  creerCommande as construireCommande,
+  payerCommande as payer,
+  refuserCommande as refuser,
+  simulerArriveeCoursier as simuler,
+} from '@/lib/commande';
 import {
   chargerEtatDemo,
   creerEtatInitial,
   reinitialiserDemo as reinitialiserStorage,
   sauvegarderEtatDemo,
 } from '@/lib/etat-demo';
-import type { CommuneConakry, EtatDemo, Produit, RoleDemo } from '@/lib/types';
+import type {
+  Commande,
+  CommuneConakry,
+  EtatDemo,
+  Paiement,
+  Produit,
+  RoleDemo,
+} from '@/lib/types';
 
 interface ContexteEtatDemo {
   etat: EtatDemo;
@@ -30,6 +42,9 @@ interface ContexteEtatDemo {
     prixUnitaire: number,
     fraisLivraison: number
   ) => string;
+  payerCommande: (id: string, mode: Paiement['mode']) => void;
+  refuserCommande: (id: string, motif: string) => void;
+  simulerArriveeCoursier: (id: string) => void;
   reinitialiserDemo: () => void;
 }
 
@@ -113,6 +128,37 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
     [etat.boutiquiers, etat.communeLivraison, mettreAJourEtat]
   );
 
+  const modifierCommande = useCallback(
+    (id: string, transform: (c: Commande) => Commande) => {
+      mettreAJourEtat((precedent) => ({
+        ...precedent,
+        commandes: precedent.commandes.map((c) => {
+          if (c.id !== id) return c;
+          try {
+            return transform(c);
+          } catch {
+            return c; // transition refusée par changerStatut()
+          }
+        }),
+      }));
+    },
+    [mettreAJourEtat]
+  );
+
+  const payerCommande = useCallback(
+    (id: string, mode: Paiement['mode']) =>
+      modifierCommande(id, (c) => payer(c, mode)),
+    [modifierCommande]
+  );
+  const refuserCommande = useCallback(
+    (id: string, motif: string) => modifierCommande(id, (c) => refuser(c, motif)),
+    [modifierCommande]
+  );
+  const simulerArriveeCoursier = useCallback(
+    (id: string) => modifierCommande(id, simuler),
+    [modifierCommande]
+  );
+
   const reinitialiserDemo = useCallback(() => {
     const initial = reinitialiserStorage();
     setEtat(initial);
@@ -128,6 +174,9 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
         connecter,
         definirCommune,
         creerCommande,
+        payerCommande,
+        refuserCommande,
+        simulerArriveeCoursier,
         reinitialiserDemo,
       }}
     >

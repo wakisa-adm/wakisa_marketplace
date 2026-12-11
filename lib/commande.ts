@@ -1,6 +1,8 @@
+import { COMMISSION_GROS } from './reglages';
 import type {
   Commande,
   CommuneConakry,
+  Paiement,
   Produit,
   StatutCommande,
 } from './types';
@@ -102,4 +104,98 @@ export function creerCommande(p: ParametresCommande): Commande {
     codeRemise: { code, essaisRestants: 3 },
     creeLe: maintenant,
   };
+}
+
+/** Rang de chaque statut dans le parcours affiché au boutiquier. */
+const RANG_SUIVI: Record<StatutCommande, number> = {
+  creee: 0,
+  payee: 1,
+  a_payer_livraison: 1,
+  preparee: 2,
+  remise_coursier: 3,
+  en_route: 4,
+  livree: 5,
+  cloturee: 6,
+  refusee: 4,
+  litige: 4,
+};
+
+export const ETAPES_SUIVI = [
+  'Commande passée',
+  'Paiement',
+  'Prête à partir',
+  'Remise au coursier',
+  'En livraison',
+  'Livrée',
+  'Clôturée',
+];
+
+export function rangSuivi(statut: StatutCommande): number {
+  return RANG_SUIVI[statut];
+}
+
+/** Vrai tant que la commande n'est pas encore en route (hors paiement non fait). */
+export function estAvantEnRoute(statut: StatutCommande): boolean {
+  return RANG_SUIVI[statut] < RANG_SUIVI.en_route;
+}
+
+/** Construit l'objet Paiement (simulé) d'une commande. */
+export function creerPaiement(
+  commande: Commande,
+  mode: Paiement['mode']
+): Paiement {
+  const commission = Math.round(commande.sousTotal * COMMISSION_GROS);
+  return {
+    id: `pay-${commande.id}`,
+    commandeId: commande.id,
+    mode,
+    montantTotal: commande.total,
+    commissionPlateforme: commission,
+    montantVendeur: commande.sousTotal - commission,
+    montantTransporteur: commande.fraisLivraison,
+    vendeurPaye: false,
+    transporteurPaye: false,
+    statut: mode === 'livraison' ? 'en_attente' : 'confirme',
+    simule: true,
+  };
+}
+
+/** Enregistre le choix de paiement : « payee » ou « a_payer_livraison ». */
+export function payerCommande(
+  commande: Commande,
+  mode: Paiement['mode']
+): Commande {
+  const suivant = changerStatut(
+    commande,
+    mode === 'livraison' ? 'a_payer_livraison' : 'payee',
+    mode === 'livraison' ? undefined : 'Paiement simulé (démo)'
+  );
+  return { ...suivant, paiement: creerPaiement(commande, mode) };
+}
+
+/** Refus à la livraison : « refusee » puis « litige » (automatique). */
+export function refuserCommande(commande: Commande, motif: string): Commande {
+  const refusee = changerStatut(commande, 'refusee', motif);
+  const litige = changerStatut(refusee, 'litige', 'Décision attendue');
+  return {
+    ...litige,
+    litige: {
+      id: `lit-${commande.id}`,
+      commandeId: commande.id,
+      motif,
+      photoSimulee: 'photo-simulee.jpg',
+      ouvertLe: new Date().toISOString(),
+    },
+  };
+}
+
+/** Raccourci de démo : avance la commande jusqu'à « en_route » en passant par chaque étape. */
+export function simulerArriveeCoursier(commande: Commande): Commande {
+  let courante = commande;
+  for (const statut of ['preparee', 'remise_coursier', 'en_route'] as const) {
+    if (rangSuivi(courante.statut) < rangSuivi(statut)) {
+      courante = changerStatut(courante, statut, 'Simulation (démo)');
+    }
+  }
+  return courante;
 }

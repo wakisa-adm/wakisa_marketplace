@@ -1,7 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { estAvantEnRoute } from '@/lib/commande';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { ESPACE_PAR_ROLE } from '@/lib/roles';
 import { NOM_PLATEFORME } from '@/lib/reglages';
@@ -13,6 +14,39 @@ const ROLES: { id: RoleDemo; libelle: string }[] = [
   { id: 'transporteur', libelle: 'Transporteur' },
   { id: 'admin', libelle: `Équipe ${NOM_PLATEFORME}` },
 ];
+
+const PAGES_COMMANDE = ['/suivi', '/refus'];
+
+/**
+ * Raccourci de démo : visible seulement dans le bandeau, sur l'écran de suivi
+ * d'une commande payée qui n'est pas encore en route.
+ */
+function RaccourciCoursier() {
+  const pathname = usePathname();
+  const id = useSearchParams().get('id');
+  const { etat, simulerArriveeCoursier } = useEtatDemo();
+  const commande = etat.commandes.find((c) => c.id === id);
+  const chemin = pathname.replace(/\/$/, '');
+
+  if (
+    !commande ||
+    !PAGES_COMMANDE.includes(chemin) ||
+    commande.statut === 'creee' ||
+    !estAvantEnRoute(commande.statut)
+  ) {
+    return null;
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => simulerArriveeCoursier(commande.id)}
+      className="basis-full rounded border border-amber-500 bg-white px-2.5 py-1.5 text-xs font-semibold text-amber-950 hover:bg-amber-50 active:bg-amber-200 cursor-pointer"
+    >
+      Simuler l’arrivée du coursier
+    </button>
+  );
+}
 
 export function BandeauDemo() {
   const { etat, changerRole, reinitialiserDemo } = useEtatDemo();
@@ -66,6 +100,9 @@ export function BandeauDemo() {
         >
           {messageReset ? 'Réinitialisé' : 'Réinitialiser la démo'}
         </button>
+        <Suspense fallback={null}>
+          <RaccourciCoursier />
+        </Suspense>
       </div>
     </div>
   );

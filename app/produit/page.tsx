@@ -14,6 +14,7 @@ import { VignetteProduit } from '@/components/VignetteProduit';
 import {
   COMMUNES,
   LIBELLES_VEHICULE,
+  MESSAGE_LIVRAISON_SUR_DEVIS,
   coutLivraison,
   messagePalier,
   palierPourQuantite,
@@ -51,9 +52,10 @@ function FicheProduit() {
   const poids = quantite * produit.poidsUnitaireKg;
   const livraison = coutLivraison(etat.tarifsLivraison, etat.communeLivraison, poids);
   const sousTotal = palier.prixUnitaire * quantite;
+  const peutCommander = valide && livraison !== null;
 
   function commander() {
-    if (!produit || !valide) return;
+    if (!produit || !valide || !livraison) return;
     const idCommande = creerCommande(
       produit,
       quantite,
@@ -150,7 +152,7 @@ function FicheProduit() {
             ))}
           </select>
         </label>
-        {valide ? (
+        {valide && livraison ? (
           <dl className="text-sm space-y-1">
             <div className="flex justify-between">
               <dt>Produits</dt>
@@ -174,13 +176,18 @@ function FicheProduit() {
             </div>
           </dl>
         ) : null}
+        {valide && !livraison ? (
+          <p role="status" className="text-sm font-semibold text-amber-800">
+            {MESSAGE_LIVRAISON_SUR_DEVIS} ({poids} kg).
+          </p>
+        ) : null}
       </Carte>
 
       <div className="space-y-2 pt-1">
         <LienBouton href="/devis" variante="secondaire">
           Demander un devis
         </LienBouton>
-        <Bouton onClick={commander} disabled={!valide}>
+        <Bouton onClick={commander} disabled={!peutCommander}>
           Commander
         </Bouton>
       </div>

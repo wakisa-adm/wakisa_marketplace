@@ -1,4 +1,5 @@
 import {
+  SEUIL_LIVRAISON_SUR_DEVIS_KG,
   SEUIL_MOTO_KG,
   SEUIL_TRICYCLE_KG,
 } from './reglages';
@@ -71,11 +72,19 @@ export function choisirVehicule(poidsKg: number): TypeVehicule {
   return 'camionnette';
 }
 
+export const MESSAGE_LIVRAISON_SUR_DEVIS =
+  'Livraison sur devis : plusieurs voyages nécessaires';
+
+export function livraisonSurDevis(poidsKg: number): boolean {
+  return poidsKg > SEUIL_LIVRAISON_SUR_DEVIS_KG;
+}
+
 export function coutLivraison(
   tarifs: TarifLivraison[],
   commune: CommuneConakry,
   poidsKg: number
-): { vehicule: TypeVehicule; montant: number } {
+): { vehicule: TypeVehicule; montant: number } | null {
+  if (livraisonSurDevis(poidsKg)) return null;
   const vehicule = choisirVehicule(poidsKg);
   const tarif = tarifs.find((t) => t.commune === commune);
   return { vehicule, montant: tarif ? tarif[vehicule] : 0 };
