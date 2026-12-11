@@ -1,0 +1,37 @@
+[
+  {
+    "commune": "Kaloum",
+    "moto": 20000,
+    "tricycle": 45000,
+    "camionnette": 110000,
+    "fictif": true
+  },
+  {
+    "commune": "Dixinn",
+    "moto": 18000,
+    "tricycle": 40000,
+    "camionnette": 100000,
+    "fictif": true
+  },
+  {
+    "commune": "Matam",
+    "moto": 15000,
+    "tricycle": 30000,
+    "camionnette": 80000,
+    "fictif": true
+  },
+  {
+    "commune": "Ratoma",
+    "moto": 25000,
+    "tricycle": 55000,
+    "camionnette": 130000,
+    "fictif": true
+  },
+  {
+    "commune": "Matoto",
+    "moto": 25000,
+    "tricycle": 55000,
+    "camionnette": 130000,
+    "fictif": true
+  }
+]

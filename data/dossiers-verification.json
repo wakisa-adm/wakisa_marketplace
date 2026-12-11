@@ -1,0 +1,30 @@
+[
+  {
+    "id": "dossier-1",
+    "nomEntreprise": "Établissements Kankan Gros (démo)",
+    "responsable": "M. Bah (fictif)",
+    "quartier": "Madina École",
+    "commune": "Matam",
+    "telephone": "+224 620 00 04 01",
+    "pieceIdentite": "CNI guinéenne (simulée)",
+    "photoDepot": "Photo du dépôt Madina (simulée)",
+    "mobileMoney": "Orange Money · +224 620 00 04 01",
+    "statut": "en_attente",
+    "dateSoumission": "2026-12-10T09:30:00.000Z",
+    "fictif": true
+  },
+  {
+    "id": "dossier-2",
+    "nomEntreprise": "Dépôt Alimentaire Kaloum D (démo)",
+    "responsable": "Mme Soumah (fictif)",
+    "quartier": "Marché Niger",
+    "commune": "Kaloum",
+    "telephone": "+224 620 00 04 02",
+    "pieceIdentite": "Passeport (simulé)",
+    "photoDepot": "Photo du magasin Marché Niger (simulée)",
+    "mobileMoney": "Areeba · +224 620 00 04 02",
+    "statut": "en_attente",
+    "dateSoumission": "2026-12-11T08:15:00.000Z",
+    "fictif": true
+  }
+]

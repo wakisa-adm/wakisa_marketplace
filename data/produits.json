@@ -1,0 +1,269 @@
+[
+  {
+    "id": "prod-riz-brise-50",
+    "nom": "Riz brisé 50 kg",
+    "categorie": "riz",
+    "vendeurId": "grossiste-a",
+    "unite": "sac",
+    "poidsUnitaireKg": 50,
+    "quantiteMin": 1,
+    "monnaie": "GNF",
+    "image": "",
+    "description": "Sac de 50 kg de riz brisé standard pour boutique de quartier (donnée démo).",
+    "paliers": [
+      {
+        "libelle": "Sac",
+        "unite": "sac",
+        "quantiteMin": 1,
+        "quantiteMax": 9,
+        "prixUnitaire": 275000
+      },
+      {
+        "libelle": "10 sacs et +",
+        "unite": "sac",
+        "quantiteMin": 10,
+        "quantiteMax": 49,
+        "prixUnitaire": 268000
+      },
+      {
+        "libelle": "Palette (50 sacs et +)",
+        "unite": "sac",
+        "quantiteMin": 50,
+        "quantiteMax": null,
+        "prixUnitaire": 260000
+      }
+    ],
+    "fictif": true
+  },
+  {
+    "id": "prod-riz-parfume-25",
+    "nom": "Riz parfumé 25 kg",
+    "categorie": "riz",
+    "vendeurId": "grossiste-b",
+    "unite": "sac",
+    "poidsUnitaireKg": 25,
+    "quantiteMin": 2,
+    "monnaie": "GNF",
+    "image": "",
+    "description": "Sac de 25 kg de riz parfumé grain long (donnée démo).",
+    "paliers": [
+      {
+        "libelle": "Sac (dès 2)",
+        "unite": "sac",
+        "quantiteMin": 2,
+        "quantiteMax": 19,
+        "prixUnitaire": 195000
+      },
+      {
+        "libelle": "20 sacs et +",
+        "unite": "sac",
+        "quantiteMin": 20,
+        "quantiteMax": 49,
+        "prixUnitaire": 188000
+      },
+      {
+        "libelle": "Palette (50 sacs et +)",
+        "unite": "sac",
+        "quantiteMin": 50,
+        "quantiteMax": null,
+        "prixUnitaire": 182000
+      }
+    ],
+    "fictif": true
+  },
+  {
+    "id": "prod-sucre-50",
+    "nom": "Sucre blanc 50 kg",
+    "categorie": "sucre",
+    "vendeurId": "grossiste-a",
+    "unite": "sac",
+    "poidsUnitaireKg": 50,
+    "quantiteMin": 1,
+    "monnaie": "GNF",
+    "image": "",
+    "description": "Sac de 50 kg de sucre cristallisé blanc (donnée démo).",
+    "paliers": [
+      {
+        "libelle": "Sac",
+        "unite": "sac",
+        "quantiteMin": 1,
+        "quantiteMax": 9,
+        "prixUnitaire": 385000
+      },
+      {
+        "libelle": "10 sacs et +",
+        "unite": "sac",
+        "quantiteMin": 10,
+        "quantiteMax": 39,
+        "prixUnitaire": 376000
+      },
+      {
+        "libelle": "Palette (40 sacs et +)",
+        "unite": "sac",
+        "quantiteMin": 40,
+        "quantiteMax": null,
+        "prixUnitaire": 368000
+      }
+    ],
+    "fictif": true
+  },
+  {
+    "id": "prod-huile-20",
+    "nom": "Huile végétale 20 L",
+    "categorie": "huile",
+    "vendeurId": "grossiste-c",
+    "unite": "bidon",
+    "poidsUnitaireKg": 19,
+    "quantiteMin": 2,
+    "monnaie": "GNF",
+    "image": "",
+    "description": "Bidon de 20 litres d'huile végétale raffinée (donnée démo).",
+    "paliers": [
+      {
+        "libelle": "Bidon (dès 2)",
+        "unite": "bidon",
+        "quantiteMin": 2,
+        "quantiteMax": 9,
+        "prixUnitaire": 290000
+      },
+      {
+        "libelle": "10 bidons et +",
+        "unite": "bidon",
+        "quantiteMin": 10,
+        "quantiteMax": 29,
+        "prixUnitaire": 282000
+      },
+      {
+        "libelle": "Palette (30 bidons et +)",
+        "unite": "bidon",
+        "quantiteMin": 30,
+        "quantiteMax": null,
+        "prixUnitaire": 274000
+      }
+    ],
+    "fictif": true
+  },
+  {
+    "id": "prod-farine-50",
+    "nom": "Farine de blé 50 kg",
+    "categorie": "farine",
+    "vendeurId": "grossiste-a",
+    "unite": "sac",
+    "poidsUnitaireKg": 50,
+    "quantiteMin": 2,
+    "monnaie": "GNF",
+    "image": "",
+    "description": "Sac de 50 kg de farine boulangère et pâtissière (donnée démo).",
+    "paliers": [
+      {
+        "libelle": "Sac (dès 2)",
+        "unite": "sac",
+        "quantiteMin": 2,
+        "quantiteMax": 9,
+        "prixUnitaire": 310000
+      },
+      {
+        "libelle": "10 sacs et +",
+        "unite": "sac",
+        "quantiteMin": 10,
+        "quantiteMax": null,
+        "prixUnitaire": 300000
+      }
+    ],
+    "fictif": true
+  },
+  {
+    "id": "prod-oignons-25",
+    "nom": "Oignons 25 kg",
+    "categorie": "oignons",
+    "vendeurId": "grossiste-b",
+    "unite": "sac",
+    "poidsUnitaireKg": 25,
+    "quantiteMin": 2,
+    "monnaie": "GNF",
+    "image": "",
+    "description": "Sac filet de 25 kg d'oignons secs triés (donnée démo).",
+    "paliers": [
+      {
+        "libelle": "Sac (dès 2)",
+        "unite": "sac",
+        "quantiteMin": 2,
+        "quantiteMax": 14,
+        "prixUnitaire": 165000
+      },
+      {
+        "libelle": "15 sacs et +",
+        "unite": "sac",
+        "quantiteMin": 15,
+        "quantiteMax": null,
+        "prixUnitaire": 155000
+      }
+    ],
+    "fictif": true
+  },
+  {
+    "id": "prod-lait-carton",
+    "nom": "Lait en poudre (carton 24 × 400 g)",
+    "categorie": "lait",
+    "vendeurId": "grossiste-c",
+    "unite": "carton",
+    "poidsUnitaireKg": 11,
+    "quantiteMin": 2,
+    "monnaie": "GNF",
+    "image": "",
+    "description": "Carton de 24 boîtes de 400 g de lait entier en poudre (donnée démo).",
+    "paliers": [
+      {
+        "libelle": "Carton (dès 2)",
+        "unite": "carton",
+        "quantiteMin": 2,
+        "quantiteMax": 9,
+        "prixUnitaire": 420000
+      },
+      {
+        "libelle": "10 cartons et +",
+        "unite": "carton",
+        "quantiteMin": 10,
+        "quantiteMax": 24,
+        "prixUnitaire": 408000
+      },
+      {
+        "libelle": "Palette (25 cartons et +)",
+        "unite": "carton",
+        "quantiteMin": 25,
+        "quantiteMax": null,
+        "prixUnitaire": 395000
+      }
+    ],
+    "fictif": true
+  },
+  {
+    "id": "prod-tomate-carton",
+    "nom": "Concentré de tomate (carton 50 × 70 g)",
+    "categorie": "tomate",
+    "vendeurId": "grossiste-c",
+    "unite": "carton",
+    "poidsUnitaireKg": 5,
+    "quantiteMin": 3,
+    "monnaie": "GNF",
+    "image": "",
+    "description": "Carton de 50 sachets de 70 g de double concentré de tomate (donnée démo).",
+    "paliers": [
+      {
+        "libelle": "Carton (dès 3)",
+        "unite": "carton",
+        "quantiteMin": 3,
+        "quantiteMax": 19,
+        "prixUnitaire": 145000
+      },
+      {
+        "libelle": "20 cartons et +",
+        "unite": "carton",
+        "quantiteMin": 20,
+        "quantiteMax": null,
+        "prixUnitaire": 138000
+      }
+    ],
+    "fictif": true
+  }
+]

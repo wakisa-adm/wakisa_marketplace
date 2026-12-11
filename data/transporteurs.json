@@ -1,0 +1,22 @@
+[
+  {
+    "id": "transporteur-1",
+    "nom": "Coursier Moto A (démo)",
+    "telephone": "+224 622 00 03 01",
+    "vehicule": "moto",
+    "chargeMaxKg": 49,
+    "zone": "Madina → Kaloum / Dixinn / Matam",
+    "mobileMoney": "Orange Money",
+    "fictif": true
+  },
+  {
+    "id": "transporteur-2",
+    "nom": "Coursier Tricycle B (démo)",
+    "telephone": "+224 622 00 03 02",
+    "vehicule": "tricycle",
+    "chargeMaxKg": 500,
+    "zone": "Madina → Ratoma / Matoto / Matam",
+    "mobileMoney": "Areeba",
+    "fictif": true
+  }
+]
