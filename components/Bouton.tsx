@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 type VarianteBouton = 'primaire' | 'secondaire' | 'danger';
@@ -31,5 +32,29 @@ export function Bouton({
     >
       {children}
     </button>
+  );
+}
+
+interface LienBoutonProps {
+  href: string;
+  variante?: VarianteBouton;
+  className?: string;
+  children: ReactNode;
+}
+
+/** Lien qui a l'apparence d'un Bouton (48 px min, pleine largeur). */
+export function LienBouton({
+  href,
+  variante = 'primaire',
+  className = '',
+  children,
+}: LienBoutonProps) {
+  return (
+    <Link
+      href={href}
+      className={`w-full min-h-[48px] px-4 py-3 rounded-lg text-base font-semibold transition-colors flex items-center justify-center gap-2 ${STYLES_VARIANTE[variante]} ${className}`}
+    >
+      {children}
+    </Link>
   );
 }

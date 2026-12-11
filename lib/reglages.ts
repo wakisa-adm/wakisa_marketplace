@@ -10,3 +10,4 @@ export const REGLE_PAIEMENT_VENDEUR: ReglePaiementVendeur = 'au_code_remise';
 export const MONNAIE: MonnaieSupportee = 'GNF';
 export const NOM_PLATEFORME = 'Wakisa'; // nom affiché partout (nom de travail)
 export const CODE_SMS_DEMO = '1234';
+export const INDICATIF_PAYS = '+224'; // Guinée

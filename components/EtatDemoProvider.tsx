@@ -21,6 +21,7 @@ interface ContexteEtatDemo {
   pret: boolean;
   mettreAJourEtat: (transform: (precedent: EtatDemo) => EtatDemo) => void;
   changerRole: (role: RoleDemo) => void;
+  connecter: (telephone: string, role: RoleDemo) => void;
   reinitialiserDemo: () => void;
 }
 
@@ -56,6 +57,18 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
     [mettreAJourEtat]
   );
 
+  const connecter = useCallback(
+    (telephone: string, role: RoleDemo) => {
+      mettreAJourEtat((precedent) => ({
+        ...precedent,
+        connecte: true,
+        telephoneConnecte: telephone,
+        roleActif: role,
+      }));
+    },
+    [mettreAJourEtat]
+  );
+
   const reinitialiserDemo = useCallback(() => {
     const initial = reinitialiserStorage();
     setEtat(initial);
@@ -68,6 +81,7 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
         pret,
         mettreAJourEtat,
         changerRole,
+        connecter,
         reinitialiserDemo,
       }}
     >

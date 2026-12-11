@@ -1,7 +1,9 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
+import { ESPACE_PAR_ROLE } from '@/lib/roles';
 import { NOM_PLATEFORME } from '@/lib/reglages';
 import type { RoleDemo } from '@/lib/types';
 
@@ -15,6 +17,12 @@ const ROLES: { id: RoleDemo; libelle: string }[] = [
 export function BandeauDemo() {
   const { etat, changerRole, reinitialiserDemo } = useEtatDemo();
   const [messageReset, setMessageReset] = useState(false);
+  const router = useRouter();
+
+  function handleRole(role: RoleDemo) {
+    changerRole(role);
+    router.push(ESPACE_PAR_ROLE[role]);
+  }
 
   function handleReset() {
     reinitialiserDemo();
@@ -39,7 +47,7 @@ export function BandeauDemo() {
           <select
             id="select-role-demo"
             value={etat.roleActif}
-            onChange={(e) => changerRole(e.target.value as RoleDemo)}
+            onChange={(e) => handleRole(e.target.value as RoleDemo)}
             className="bg-white border border-amber-400 rounded px-2 py-1 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-600"
           >
             {ROLES.map((role) => (
