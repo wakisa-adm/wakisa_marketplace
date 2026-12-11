@@ -228,6 +228,7 @@ export interface EtatDemo {
   roleActif: RoleDemo;
   connecte: boolean;
   telephoneConnecte: string;
+  communeLivraison: CommuneConakry;
   grossistes: Vendeur[];
   boutiquiers: Boutiquier[];
   transporteurs: Transporteur[];

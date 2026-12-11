@@ -28,6 +28,7 @@ export function creerEtatInitial(): EtatDemo {
     roleActif: 'boutiquier',
     connecte: false,
     telephoneConnecte: '',
+    communeLivraison: 'Ratoma',
     grossistes: cloner(grossistesData as Vendeur[]),
     boutiquiers: cloner(boutiquiersData as Boutiquier[]),
     transporteurs: cloner(transporteursData as Transporteur[]),

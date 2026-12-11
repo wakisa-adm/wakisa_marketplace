@@ -26,6 +26,7 @@ export function BandeauDemo() {
 
   function handleReset() {
     reinitialiserDemo();
+    router.push('/');
     setMessageReset(true);
     window.setTimeout(() => setMessageReset(false), 2000);
   }

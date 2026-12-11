@@ -1,4 +1,9 @@
-import type { Commande, StatutCommande } from './types';
+import type {
+  Commande,
+  CommuneConakry,
+  Produit,
+  StatutCommande,
+} from './types';
 
 export const LIBELLES_STATUT: Record<StatutCommande, string> = {
   creee: 'Commande passée',
@@ -59,5 +64,42 @@ export function changerStatut(
         ...(note ? { note } : {}),
       },
     ],
+  };
+}
+
+interface ParametresCommande {
+  boutiquierId: string;
+  produit: Produit;
+  quantite: number;
+  prixUnitaire: number;
+  fraisLivraison: number;
+  commune: CommuneConakry;
+  adresseRepere: string;
+}
+
+/** Crée une commande au statut « creee » (premier statut du cycle de vie). */
+export function creerCommande(p: ParametresCommande): Commande {
+  const maintenant = new Date().toISOString();
+  const sousTotal = p.prixUnitaire * p.quantite;
+  const code = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+  return {
+    id: `cmd-${Date.now()}`,
+    boutiquierId: p.boutiquierId,
+    vendeurId: p.produit.vendeurId,
+    produitId: p.produit.id,
+    produitNom: p.produit.nom,
+    quantite: p.quantite,
+    unite: p.produit.unite,
+    prixUnitaire: p.prixUnitaire,
+    sousTotal,
+    fraisLivraison: p.fraisLivraison,
+    total: sousTotal + p.fraisLivraison,
+    commune: p.commune,
+    adresseRepere: p.adresseRepere,
+    poidsTotalKg: p.quantite * p.produit.poidsUnitaireKg,
+    statut: 'creee',
+    historique: [{ statut: 'creee', date: maintenant }],
+    codeRemise: { code, essaisRestants: 3 },
+    creeLe: maintenant,
   };
 }

@@ -179,15 +179,15 @@
     "vendeurId": "grossiste-b",
     "unite": "sac",
     "poidsUnitaireKg": 25,
-    "quantiteMin": 2,
+    "quantiteMin": 1,
     "monnaie": "GNF",
     "image": "",
     "description": "Sac filet de 25 kg d'oignons secs triés (donnée démo).",
     "paliers": [
       {
-        "libelle": "Sac (dès 2)",
+        "libelle": "Sac",
         "unite": "sac",
-        "quantiteMin": 2,
+        "quantiteMin": 1,
         "quantiteMax": 14,
         "prixUnitaire": 165000
       },
