@@ -118,9 +118,10 @@ Toutes les données sont **inventées** et doivent être marquées comme telles.
 - `grossistes.json` : 3 grossistes vérifiés (par exemple « Comptoir Madina A », « Dépôt Céréales B », « Négoce Kaloum C »), avec quartier, numéro fictif et badge.
 - `produits.json` : 8 produits (riz brisé 50 kg, riz parfumé 25 kg, sucre 50 kg, huile 20 L, farine 50 kg, oignons 25 kg, lait en poudre en carton, concentré de tomate en carton), chacun avec 2 ou 3 paliers. Exemple pour le riz brisé 50 kg : 1 à 9 sacs à 275 000 GNF le sac, 10 à 49 sacs à 268 000, 50 sacs et plus (palette) à 260 000. Ce sont des prix d'exemple, à remplacer par les vrais prix relevés à Madina.
 - `boutiquiers.json` : 2 boutiquiers (quartiers Ratoma et Matoto).
-- `transporteurs.json` : 2 transporteurs (moto, tricycle).
+- `transporteurs.json` : 3 transporteurs (moto, tricycle, camionnette). La camionnette fait les commandes de plus de 500 kg, dont le parcours de démo (12 sacs de riz, 600 kg).
 - `tarifs-livraison.json` : tarif fixe par commune et par véhicule (moto pour moins de 50 kg, tricycle jusqu'à 500 kg, camionnette au-delà) pour Kaloum, Dixinn, Matam, Ratoma, Matoto. Montants factices.
 - `dossiers-verification.json` : 2 dossiers vendeurs en attente, pour l'écran admin.
+- Commandes de départ (`lib/depart.ts`), recréées au premier lancement et après « Réinitialiser la démo » : 3 commandes clôturées et 1 litige ouvert, pour qu'aucun écran admin ne soit vide.
 
 Objets (simplifiés depuis le livre blanc, section 12) : Utilisateur, Vendeur, Produit, PalierPrix, DemandeDevis, OffreDevis, Commande, Transport, CodeRemise, Paiement, Litige.
 

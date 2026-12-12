@@ -195,7 +195,7 @@ export interface Litige {
   motif: string;
   photoSimulee: string;
   ouvertLe: string;
-  decision?: 'rembourser_acheteur' | 'payer_vendeur';
+  decision?: 'rembourser_acheteur' | 'annuler_commande' | 'payer_vendeur';
   trancheLe?: string;
 }
 
@@ -248,4 +248,6 @@ export interface EtatDemo {
   demandesDevis: DemandeDevis[];
   offresDevis: OffreDevis[];
   commandes: Commande[];
+  /** Missions que le transporteur a refusées (identifiants de commande). */
+  missionsRefusees: string[];
 }

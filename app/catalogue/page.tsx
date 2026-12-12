@@ -15,6 +15,7 @@ import {
   filtrerProduits,
   prixLePlusBas,
 } from '@/lib/catalogue';
+import { LIBELLES_STATUT } from '@/lib/commande';
 import type { CategorieProduit, CommuneConakry } from '@/lib/types';
 
 export default function Catalogue() {
@@ -23,12 +24,31 @@ export default function Catalogue() {
   const [categorie, setCategorie] = useState<CategorieProduit | 'tous'>('tous');
 
   const produits = filtrerProduits(etat.produits, recherche, categorie);
+  const derniere = etat.commandes
+    .filter((c) => c.boutiquierId === etat.boutiquiers[0]?.id)
+    .sort((a, b) => b.creeLe.localeCompare(a.creeLe))[0];
   const vendeurs = new Map(etat.grossistes.map((v) => [v.id, v]));
 
   return (
     <div className="min-h-screen pb-8">
       <EnTete titre="Catalogue gros" retourHref="/" />
       <main className="max-w-lg mx-auto px-4 py-4 space-y-3">
+        {derniere ? (
+          <Link
+            href={`/${derniere.statut === 'creee' ? 'paiement' : 'suivi'}?id=${derniere.id}`}
+            className="block"
+          >
+            <Carte className="flex items-center justify-between gap-2 border-emerald-300">
+              <span className="min-w-0">
+                <span className="block font-semibold">Ma dernière commande</span>
+                <span className="block text-xs text-slate-600 truncate">
+                  {derniere.produitNom} · {LIBELLES_STATUT[derniere.statut]}
+                </span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold text-emerald-700">Voir</span>
+            </Carte>
+          </Link>
+        ) : null}
         <input
           type="search"
           aria-label="Rechercher un produit"

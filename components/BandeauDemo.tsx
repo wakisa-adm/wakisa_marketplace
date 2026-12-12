@@ -48,6 +48,35 @@ function RaccourciCoursier() {
   );
 }
 
+/** Aide de démo : sur l’écran de saisie du code seulement, montre le code de l’acheteur. */
+function VoirCode() {
+  const pathname = usePathname();
+  const id = useSearchParams().get('id');
+  const { etat } = useEtatDemo();
+  const [visible, setVisible] = useState(false);
+  const commande = etat.commandes.find((c) => c.id === id);
+
+  if (
+    !commande ||
+    pathname.replace(/\/$/, '') !== '/transporteur/code' ||
+    commande.statut !== 'en_route'
+  ) {
+    return null;
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setVisible((v) => !v)}
+      className="basis-full rounded border border-amber-500 bg-white px-2.5 py-1.5 text-xs font-semibold text-amber-950 hover:bg-amber-50 active:bg-amber-200 cursor-pointer"
+    >
+      {visible
+        ? `Code de l’acheteur : ${commande.codeRemise.code}`
+        : 'Démo : voir le code de l’acheteur'}
+    </button>
+  );
+}
+
 export function BandeauDemo() {
   const { etat, changerRole, reinitialiserDemo } = useEtatDemo();
   const [messageReset, setMessageReset] = useState(false);
@@ -102,6 +131,7 @@ export function BandeauDemo() {
         </button>
         <Suspense fallback={null}>
           <RaccourciCoursier />
+          <VoirCode />
         </Suspense>
       </div>
     </div>

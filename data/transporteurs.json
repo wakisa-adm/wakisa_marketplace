@@ -18,5 +18,15 @@
     "zone": "Madina → Ratoma / Matoto / Matam",
     "mobileMoney": "Areeba",
     "fictif": true
+  },
+  {
+    "id": "transporteur-3",
+    "nom": "Coursier Camionnette C (démo)",
+    "telephone": "+224 622 00 03 03",
+    "vehicule": "camionnette",
+    "chargeMaxKg": 1500,
+    "zone": "Madina → toutes les communes",
+    "mobileMoney": "Orange Money",
+    "fictif": true
   }
 ]

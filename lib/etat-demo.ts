@@ -4,6 +4,7 @@ import grossistesData from '@/data/grossistes.json';
 import produitsData from '@/data/produits.json';
 import tarifsLivraisonData from '@/data/tarifs-livraison.json';
 import transporteursData from '@/data/transporteurs.json';
+import { commandesDeDepart } from './depart';
 import type {
   Boutiquier,
   DossierVerification,
@@ -16,13 +17,17 @@ import type {
 } from './types';
 
 export const CLE_STORAGE_DEMO = 'wakisa_demo_etat_v1';
-const VERSION_ETAT = 2;
+const VERSION_ETAT = 3;
 
 function cloner<T>(valeur: T): T {
   return JSON.parse(JSON.stringify(valeur)) as T;
 }
 
 export function creerEtatInitial(): EtatDemo {
+  const boutiquiers = cloner(boutiquiersData as Boutiquier[]);
+  const transporteurs = cloner(transporteursData as Transporteur[]);
+  const produits = cloner(produitsData as Produit[]);
+  const tarifsLivraison = cloner(tarifsLivraisonData as TarifLivraison[]);
   return {
     version: VERSION_ETAT,
     roleActif: 'boutiquier',
@@ -30,16 +35,17 @@ export function creerEtatInitial(): EtatDemo {
     telephoneConnecte: '',
     communeLivraison: 'Ratoma',
     grossistes: cloner(grossistesData as Vendeur[]),
-    boutiquiers: cloner(boutiquiersData as Boutiquier[]),
-    transporteurs: cloner(transporteursData as Transporteur[]),
-    produits: cloner(produitsData as Produit[]),
-    tarifsLivraison: cloner(tarifsLivraisonData as TarifLivraison[]),
+    boutiquiers,
+    transporteurs,
+    produits,
+    tarifsLivraison,
     dossiersVerification: cloner(
       dossiersVerificationData as DossierVerification[]
     ),
     demandesDevis: [],
     offresDevis: [],
-    commandes: [],
+    commandes: commandesDeDepart(produits, boutiquiers, transporteurs, tarifsLivraison),
+    missionsRefusees: [],
   };
 }
 

@@ -17,6 +17,13 @@ import {
   simulerArriveeCoursier as simuler,
 } from '@/lib/commande';
 import { coutLivraison } from '@/lib/catalogue';
+import { trancherLitige as trancher, type DecisionLitige } from '@/lib/admin';
+import {
+  accepterMission as accepter,
+  partirEnLivraison,
+  verifierCodeRemise,
+  type ResultatCode,
+} from '@/lib/transport';
 import {
   creerDemande,
   creerOffre,
@@ -65,6 +72,12 @@ interface ContexteEtatDemo {
   enregistrerProduit: (produit: Produit) => void;
   marquerPrete: (id: string) => void;
   remettreAuCoursier: (id: string) => void;
+  accepterMission: (id: string) => void;
+  refuserMission: (id: string) => void;
+  partirMission: (id: string) => void;
+  saisirCode: (id: string, code: string) => ResultatCode;
+  trancherLitige: (id: string, decision: DecisionLitige) => void;
+  deciderDossier: (id: string, statut: 'valide' | 'refuse') => void;
   simulerArriveeCoursier: (id: string) => void;
   reinitialiserDemo: () => void;
 }
@@ -288,6 +301,49 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
     [modifierCommande]
   );
 
+  const accepterMission = useCallback(
+    (id: string) =>
+      modifierCommande(id, (c) => accepter(c, etat.transporteurs)),
+    [modifierCommande, etat.transporteurs]
+  );
+  const refuserMission = useCallback(
+    (id: string) =>
+      mettreAJourEtat((precedent) => ({
+        ...precedent,
+        missionsRefusees: [...precedent.missionsRefusees, id],
+      })),
+    [mettreAJourEtat]
+  );
+  const partirMission = useCallback(
+    (id: string) => modifierCommande(id, partirEnLivraison),
+    [modifierCommande]
+  );
+  const saisirCode = useCallback(
+    (id: string, code: string): ResultatCode => {
+      const commande = etat.commandes.find((c) => c.id === id);
+      if (!commande) return 'bloque';
+      const { commande: suivante, resultat } = verifierCodeRemise(commande, code);
+      modifierCommande(id, () => suivante);
+      return resultat;
+    },
+    [etat.commandes, modifierCommande]
+  );
+  const trancherLitige = useCallback(
+    (id: string, decision: DecisionLitige) =>
+      modifierCommande(id, (c) => trancher(c, decision)),
+    [modifierCommande]
+  );
+  const deciderDossier = useCallback(
+    (id: string, statut: 'valide' | 'refuse') =>
+      mettreAJourEtat((precedent) => ({
+        ...precedent,
+        dossiersVerification: precedent.dossiersVerification.map((d) =>
+          d.id === id ? { ...d, statut } : d
+        ),
+      })),
+    [mettreAJourEtat]
+  );
+
   const reinitialiserDemo = useCallback(() => {
     const initial = reinitialiserStorage();
     setEtat(initial);
@@ -312,6 +368,12 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
         enregistrerProduit,
         marquerPrete,
         remettreAuCoursier,
+        accepterMission,
+        refuserMission,
+        partirMission,
+        saisirCode,
+        trancherLitige,
+        deciderDossier,
         reinitialiserDemo,
       }}
     >

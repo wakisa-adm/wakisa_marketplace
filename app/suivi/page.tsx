@@ -12,6 +12,7 @@ import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { Prix } from '@/components/Prix';
 import { QrCode } from '@/components/QrCode';
 import { MESSAGE_LIVRAISON_A_CONVENIR, quantiteAvecUnite } from '@/lib/catalogue';
+import { LIBELLES_DECISION } from '@/lib/admin';
 import { LIBELLES_STATUT } from '@/lib/commande';
 import { DELAI_LITIGE_H } from '@/lib/reglages';
 
@@ -38,7 +39,8 @@ function Contenu() {
     );
   }
 
-  const enLitige = commande.statut === 'refusee' || commande.statut === 'litige';
+  const enLitige =
+    commande.statut === 'refusee' || commande.statut === 'litige' || !!commande.litige;
   const termine = commande.statut === 'livree' || commande.statut === 'cloturee';
 
   return (
@@ -62,9 +64,15 @@ function Contenu() {
       {enLitige ? (
         <Carte className="bg-amber-50 border-amber-300 text-sm text-amber-900 space-y-1">
           <p className="font-semibold">Vous avez refusé la marchandise.</p>
-          <p>
-            Seule la course est facturée au vendeur, décision sous {DELAI_LITIGE_H} h.
-          </p>
+          {commande.litige?.decision ? (
+            <p className="font-semibold">
+              Décision : {LIBELLES_DECISION[commande.litige.decision]}.
+            </p>
+          ) : (
+            <p>
+              Seule la course est facturée au vendeur, décision sous {DELAI_LITIGE_H} h.
+            </p>
+          )}
         </Carte>
       ) : (
         <EtapesCommande statut={commande.statut} />
