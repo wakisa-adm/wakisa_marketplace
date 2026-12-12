@@ -37,7 +37,7 @@ const ETAPES: Etape[] = [
   },
   {
     role: 'transporteur',
-    texte: 'Accepter la mission → « Je pars » → saisir le code de remise.',
+    texte: 'Accepter la mission → « Je pars » → scanner le QR de l’acheteur.',
     href: '/transporteur',
   },
   {

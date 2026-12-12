@@ -13,7 +13,7 @@ import { estRefuseeParAcheteur } from '@/lib/transport';
 
 function Contenu() {
   const id = useSearchParams().get('id');
-  const { etat, pret } = useEtatDemo();
+  const { etat, pret, photosRemise } = useEtatDemo();
   if (!pret) return <p className="text-sm">Chargement…</p>;
   const commande = etat.commandes.find((c) => c.id === id);
   const livree =
@@ -46,15 +46,28 @@ function Contenu() {
         </p>
         {commande.codeRemise.valideLe ? (
           <p className="text-xs text-slate-600">
-            Code validé le {formatDateHeure(commande.codeRemise.valideLe)}
+            Remise validée le {formatDateHeure(commande.codeRemise.valideLe)}
           </p>
         ) : null}
       </Carte>
       <Carte className="text-sm space-y-2">
         <p className="font-semibold">Preuve de remise</p>
-        <div className="h-24 rounded-lg bg-slate-200 flex items-center justify-center text-slate-600">
-          Photo de remise (démo)
-        </div>
+        {photosRemise[commande.id] ? (
+          <>
+            <img
+              src={photosRemise[commande.id]}
+              alt="Photo de la marchandise à la remise"
+              className="w-full max-h-64 rounded-lg object-contain bg-slate-200"
+            />
+            <p className="text-xs text-slate-500">
+              Démo : la photo reste sur ce téléphone, elle n’est pas envoyée.
+            </p>
+          </>
+        ) : (
+          <div className="h-24 rounded-lg bg-slate-200 flex items-center justify-center text-slate-600">
+            Photo de remise (démo)
+          </div>
+        )}
       </Carte>
       <Carte className="text-sm">
         {commande.livraisonAConvenir ? (

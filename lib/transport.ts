@@ -89,27 +89,42 @@ export function verifierCodeRemise(
       resultat: essaisRestants === 0 ? 'bloque' : 'faux',
     };
   }
+  return { resultat: 'bon', commande: confirmerRemise(commande, 'Code de remise correct') };
+}
+
+/**
+ * Scan du QR de l'acheteur : même effet que le bon code.
+ * Reste possible après 3 mauvais codes, car un QR ne se devine pas.
+ */
+export function scannerRemise(commande: Commande): {
+  commande: Commande;
+  resultat: ResultatCode;
+} {
+  if (commande.statut !== 'en_route') return { commande, resultat: 'bloque' };
+  return { resultat: 'bon', commande: confirmerRemise(commande, 'QR de l’acheteur scanné') };
+}
+
+/** Livraison confirmée : commande clôturée, vendeur et transporteur payés (démo). */
+function confirmerRemise(commande: Commande, motif: string): Commande {
+  const { codeRemise } = commande;
   const maintenant = new Date().toISOString();
   const livree = changerStatut(
     { ...commande, codeRemise: { ...codeRemise, valideLe: maintenant } },
     'livree',
-    'Code de remise correct'
+    motif
   );
   const cloturee = changerStatut(livree, 'cloturee', 'Vendeur et transporteur payés (démo)');
   const p = commande.paiement;
   return {
-    resultat: 'bon',
-    commande: {
-      ...cloturee,
-      transport: commande.transport && { ...commande.transport, statut: 'livre' },
-      paiement: p && {
-        ...p,
-        statut: 'confirme',
-        transporteurPaye: true,
-        transporteurPayeLe: maintenant,
-        vendeurPaye: true,
-        vendeurPayeLe: p.vendeurPayeLe ?? maintenant,
-      },
+    ...cloturee,
+    transport: commande.transport && { ...commande.transport, statut: 'livre' },
+    paiement: p && {
+      ...p,
+      statut: 'confirme',
+      transporteurPaye: true,
+      transporteurPayeLe: maintenant,
+      vendeurPaye: true,
+      vendeurPayeLe: p.vendeurPayeLe ?? maintenant,
     },
   };
 }

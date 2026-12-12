@@ -93,7 +93,7 @@ function Contenu() {
       ) : null}
       {!refusee && commande.statut === 'en_route' ? (
         <LienBouton href={`/transporteur/code?id=${commande.id}`}>
-          Saisir le code de remise
+          Remettre la marchandise
         </LienBouton>
       ) : null}
       {livree ? (

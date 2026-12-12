@@ -2,17 +2,17 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Bouton, LienBouton } from '@/components/Bouton';
 import { Carte } from '@/components/Carte';
 import { EnTete } from '@/components/EnTete';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
+import { Viseur } from '@/components/Viseur';
 import { quantiteAvecUnite } from '@/lib/catalogue';
 import { LIBELLES_STATUT, rangSuivi } from '@/lib/commande';
 import { formatPrix } from '@/lib/format';
 import {
   DELAI_VERSEMENT_VENDEUR_H,
-  DUREE_SCAN_DEMO_MS,
   GROSSISTE_DEMO_ID,
   REGLE_PAIEMENT_VENDEUR,
 } from '@/lib/reglages';
@@ -32,46 +32,20 @@ function Resume({ commande }: { commande: Commande }) {
   );
 }
 
-/** Faux viseur de caméra : valide tout seul après quelques secondes. */
-function Viseur({ onValide, onAnnuler }: { onValide: () => void; onAnnuler: () => void }) {
-  useEffect(() => {
-    const minuteur = window.setTimeout(onValide, DUREE_SCAN_DEMO_MS);
-    return () => window.clearTimeout(minuteur);
-  }, [onValide]);
-
-  return (
-    <div className="space-y-3">
-      <div className="rounded-xl bg-slate-900 text-white p-6 text-center space-y-4">
-        <p className="text-xs font-bold uppercase text-amber-300">
-          Démo · aucune caméra n’est utilisée
-        </p>
-        <div className="relative mx-auto w-48 h-48" aria-hidden="true">
-          <span className="absolute left-0 top-0 w-10 h-10 border-l-4 border-t-4 border-white" />
-          <span className="absolute right-0 top-0 w-10 h-10 border-r-4 border-t-4 border-white" />
-          <span className="absolute left-0 bottom-0 w-10 h-10 border-l-4 border-b-4 border-white" />
-          <span className="absolute right-0 bottom-0 w-10 h-10 border-r-4 border-b-4 border-white" />
-          <span className="absolute inset-x-4 top-1/2 h-0.5 bg-emerald-400" />
-        </div>
-        <p role="status" className="text-sm">
-          Scan du QR du coursier…
-        </p>
-      </div>
-      <Bouton variante="secondaire" onClick={onAnnuler}>
-        Annuler
-      </Bouton>
-    </div>
-  );
-}
-
 function Detail({ commande }: { commande: Commande }) {
   const { marquerPrete, remettreAuCoursier } = useEtatDemo();
   const [scan, setScan] = useState(false);
-  const [valide] = useState(() => () => remettreAuCoursier(commande.id));
   const aRemettre = A_REMETTRE.includes(commande.statut);
   const remise = rangSuivi(commande.statut) >= rangSuivi('remise_coursier');
 
   if (scan && commande.statut === 'preparee') {
-    return <Viseur onValide={valide} onAnnuler={() => setScan(false)} />;
+    return (
+      <Viseur
+        texte="Scan du QR du coursier…"
+        onValide={() => remettreAuCoursier(commande.id)}
+        onAnnuler={() => setScan(false)}
+      />
+    );
   }
 
   return (
