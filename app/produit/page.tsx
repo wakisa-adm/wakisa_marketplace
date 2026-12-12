@@ -14,7 +14,7 @@ import { VignetteProduit } from '@/components/VignetteProduit';
 import {
   COMMUNES,
   LIBELLES_VEHICULE,
-  MESSAGE_LIVRAISON_SUR_DEVIS,
+  MESSAGE_LIVRAISON_A_CONVENIR,
   coutLivraison,
   messagePalier,
   palierPourQuantite,
@@ -178,13 +178,16 @@ function FicheProduit() {
         ) : null}
         {valide && !livraison ? (
           <p role="status" className="text-sm font-semibold text-amber-800">
-            {MESSAGE_LIVRAISON_SUR_DEVIS} ({poids} kg).
+            {MESSAGE_LIVRAISON_A_CONVENIR} ({poids} kg). Demandez un devis.
           </p>
         ) : null}
       </Carte>
 
       <div className="space-y-2 pt-1">
-        <LienBouton href="/devis" variante="secondaire">
+        <LienBouton
+          href={`/devis?produit=${produit.id}${valide ? `&quantite=${quantite}` : ''}`}
+          variante="secondaire"
+        >
           Demander un devis
         </LienBouton>
         <Bouton onClick={commander} disabled={!peutCommander}>

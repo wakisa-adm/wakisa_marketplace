@@ -49,6 +49,7 @@ export interface Vendeur {
   commune: CommuneConakry;
   telephone: string;
   verifie: boolean;
+  categories: CategorieProduit[];
   mobileMoney: 'Orange Money' | 'Areeba';
   description: string;
   fictif: true;
@@ -134,6 +135,7 @@ export interface DemandeDevis {
   creeLe: string;
   expireLe: string;
   statut: 'ouverte' | 'acceptee' | 'expiree';
+  commandeId?: string;
 }
 
 export interface OffreDevis {
@@ -146,6 +148,8 @@ export interface OffreDevis {
   commission: number;
   montantNetVendeur: number;
   creeLe: string;
+  /** Heure à partir de laquelle le boutiquier voit l’offre (réponse simulée). */
+  visibleLe: string;
 }
 
 export interface CodeRemise {
@@ -217,6 +221,10 @@ export interface Commande {
   statut: StatutCommande;
   historique: HistoriqueStatut[];
   codeRemise: CodeRemise;
+  /** Commande née d’un devis : sousTotal est le prix de l’offre. */
+  offreId?: string;
+  /** Livraison à convenir avec le vendeur : fraisLivraison vaut 0 et ne doit pas s’afficher. */
+  livraisonAConvenir?: boolean;
   paiement?: Paiement;
   transport?: Transport;
   litige?: Litige;

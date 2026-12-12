@@ -1,5 +1,5 @@
 import {
-  SEUIL_LIVRAISON_SUR_DEVIS_KG,
+  SEUIL_LIVRAISON_A_CONVENIR_KG,
   SEUIL_MOTO_KG,
   SEUIL_TRICYCLE_KG,
 } from './reglages';
@@ -72,11 +72,15 @@ export function choisirVehicule(poidsKg: number): TypeVehicule {
   return 'camionnette';
 }
 
-export const MESSAGE_LIVRAISON_SUR_DEVIS =
-  'Livraison sur devis : plusieurs voyages nécessaires';
+export const MESSAGE_LIVRAISON_A_CONVENIR = 'Livraison à convenir avec le vendeur';
 
-export function livraisonSurDevis(poidsKg: number): boolean {
-  return poidsKg > SEUIL_LIVRAISON_SUR_DEVIS_KG;
+export function livraisonAConvenir(poidsKg: number): boolean {
+  return poidsKg > SEUIL_LIVRAISON_A_CONVENIR_KG;
+}
+
+/** « 1 sac », « 12 sacs ». */
+export function quantiteAvecUnite(quantite: number, unite: string): string {
+  return `${quantite} ${unite}${quantite > 1 ? 's' : ''}`;
 }
 
 export function coutLivraison(
@@ -84,7 +88,7 @@ export function coutLivraison(
   commune: CommuneConakry,
   poidsKg: number
 ): { vehicule: TypeVehicule; montant: number } | null {
-  if (livraisonSurDevis(poidsKg)) return null;
+  if (livraisonAConvenir(poidsKg)) return null;
   const vehicule = choisirVehicule(poidsKg);
   const tarif = tarifs.find((t) => t.commune === commune);
   return { vehicule, montant: tarif ? tarif[vehicule] : 0 };

@@ -14,6 +14,14 @@ import {
   refuserCommande as refuser,
   simulerArriveeCoursier as simuler,
 } from '@/lib/commande';
+import { coutLivraison } from '@/lib/catalogue';
+import {
+  creerDemande,
+  creerOffre,
+  offresFactices,
+  peutRepondre,
+} from '@/lib/devis';
+import { GROSSISTE_DEMO_ID } from '@/lib/reglages';
 import {
   chargerEtatDemo,
   creerEtatInitial,
@@ -44,6 +52,14 @@ interface ContexteEtatDemo {
   ) => string;
   payerCommande: (id: string, mode: Paiement['mode']) => void;
   refuserCommande: (id: string, motif: string) => void;
+  publierDemande: (
+    produit: Produit,
+    quantite: number,
+    commune: CommuneConakry,
+    dateSouhaitee: string
+  ) => string;
+  repondreDevis: (demandeId: string, prixTotal: number, delaiH: number) => void;
+  choisirOffre: (offreId: string) => string | null;
   simulerArriveeCoursier: (id: string) => void;
   reinitialiserDemo: () => void;
 }
@@ -159,6 +175,85 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
     [modifierCommande]
   );
 
+  const publierDemande = useCallback(
+    (
+      produit: Produit,
+      quantite: number,
+      commune: CommuneConakry,
+      dateSouhaitee: string
+    ) => {
+      const demande = creerDemande({
+        boutiquierId: etat.boutiquiers[0].id,
+        produit,
+        quantite,
+        commune,
+        dateSouhaitee,
+      });
+      const offres = offresFactices(demande, produit, etat.grossistes);
+      mettreAJourEtat((precedent) => ({
+        ...precedent,
+        communeLivraison: commune,
+        demandesDevis: [...precedent.demandesDevis, demande],
+        offresDevis: [...precedent.offresDevis, ...offres],
+      }));
+      return demande.id;
+    },
+    [etat.boutiquiers, etat.grossistes, mettreAJourEtat]
+  );
+
+  const repondreDevis = useCallback(
+    (demandeId: string, prixTotal: number, delaiH: number) => {
+      mettreAJourEtat((precedent) => {
+        const demande = precedent.demandesDevis.find((d) => d.id === demandeId);
+        const vendeur = precedent.grossistes.find((v) => v.id === GROSSISTE_DEMO_ID);
+        if (!demande || !vendeur || !peutRepondre(demande, precedent.offresDevis)) {
+          return precedent;
+        }
+        const offre = creerOffre(demande.id, vendeur, prixTotal, delaiH);
+        return { ...precedent, offresDevis: [...precedent.offresDevis, offre] };
+      });
+    },
+    [mettreAJourEtat]
+  );
+
+  const choisirOffre = useCallback(
+    (offreId: string) => {
+      const offre = etat.offresDevis.find((o) => o.id === offreId);
+      const demande = etat.demandesDevis.find((d) => d.id === offre?.demandeId);
+      const produit = etat.produits.find((p) => p.id === demande?.produitId);
+      if (!offre || !demande || !produit || demande.statut !== 'ouverte') return null;
+
+      const boutiquier = etat.boutiquiers[0];
+      const livraison = coutLivraison(
+        etat.tarifsLivraison,
+        demande.commune,
+        demande.quantite * produit.poidsUnitaireKg
+      );
+      const commande = construireCommande({
+        boutiquierId: boutiquier.id,
+        produit: { ...produit, vendeurId: offre.vendeurId },
+        quantite: demande.quantite,
+        prixUnitaire: Math.round(offre.prixTotal / demande.quantite),
+        fraisLivraison: livraison?.montant ?? 0,
+        livraisonAConvenir: livraison === null,
+        offre: { id: offre.id, prixTotal: offre.prixTotal },
+        commune: demande.commune,
+        adresseRepere: boutiquier.repere,
+      });
+      mettreAJourEtat((precedent) => ({
+        ...precedent,
+        commandes: [...precedent.commandes, commande],
+        demandesDevis: precedent.demandesDevis.map((d) =>
+          d.id === demande.id
+            ? { ...d, statut: 'acceptee' as const, commandeId: commande.id }
+            : d
+        ),
+      }));
+      return commande.id;
+    },
+    [etat, mettreAJourEtat]
+  );
+
   const reinitialiserDemo = useCallback(() => {
     const initial = reinitialiserStorage();
     setEtat(initial);
@@ -177,6 +272,9 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
         payerCommande,
         refuserCommande,
         simulerArriveeCoursier,
+        publierDemande,
+        repondreDevis,
+        choisirOffre,
         reinitialiserDemo,
       }}
     >

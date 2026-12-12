@@ -9,6 +9,7 @@ import { Carte } from '@/components/Carte';
 import { EnTete } from '@/components/EnTete';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { Prix } from '@/components/Prix';
+import { quantiteAvecUnite } from '@/lib/catalogue';
 import type { Paiement as Paiement_ } from '@/lib/types';
 
 type Mode = Paiement_['mode'];
@@ -92,19 +93,34 @@ function Contenu() {
     <div className="space-y-3">
       <Carte className="space-y-1 text-sm">
         <p className="font-bold text-base">{commande.produitNom}</p>
-        <div className="flex justify-between">
-          <span>
-            {commande.quantite} {commande.unite}
-            {commande.quantite > 1 ? 's' : ''} ×{' '}
-          </span>
-          <Prix montant={commande.prixUnitaire} className="font-semibold" />
-        </div>
-        <div className="flex justify-between">
+        {commande.offreId ? (
+          <>
+            <p className="text-slate-600">
+              Offre de {etat.grossistes.find((v) => v.id === commande.vendeurId)?.nom}
+            </p>
+            <div className="flex justify-between">
+              <span>{quantiteAvecUnite(commande.quantite, commande.unite)}</span>
+              <Prix montant={commande.sousTotal} className="font-semibold" />
+            </div>
+          </>
+        ) : (
+          <div className="flex justify-between">
+            <span>{quantiteAvecUnite(commande.quantite, commande.unite)} × </span>
+            <Prix montant={commande.prixUnitaire} className="font-semibold" />
+          </div>
+        )}
+        <div className="flex justify-between gap-3">
           <span>Livraison ({commande.commune})</span>
-          <Prix montant={commande.fraisLivraison} className="font-semibold" />
+          {commande.livraisonAConvenir ? (
+            <span className="font-semibold text-right">À convenir avec le vendeur</span>
+          ) : (
+            <Prix montant={commande.fraisLivraison} className="font-semibold" />
+          )}
         </div>
         <div className="flex justify-between border-t border-slate-200 pt-1 text-base">
-          <span className="font-bold">Total</span>
+          <span className="font-bold">
+            {commande.livraisonAConvenir ? 'Total hors livraison' : 'Total'}
+          </span>
           <Prix montant={commande.total} className="font-bold text-emerald-800" />
         </div>
       </Carte>

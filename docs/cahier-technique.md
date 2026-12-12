@@ -115,7 +115,7 @@ export const CODE_SMS_DEMO = '1234';
 
 Toutes les données sont **inventées** et doivent être marquées comme telles. Elles ressemblent au marché de Madina sans désigner de vraies personnes ou entreprises.
 
-- `grossistes.json` : 3 grossistes vérifiés (par exemple « Comptoir Madina A », « Dépôt Céréales B », « Négoce Huiles C »), avec quartier, numéro fictif et badge.
+- `grossistes.json` : 3 grossistes vérifiés (par exemple « Comptoir Madina A », « Dépôt Céréales B », « Négoce Kaloum C »), avec quartier, numéro fictif et badge.
 - `produits.json` : 8 produits (riz brisé 50 kg, riz parfumé 25 kg, sucre 50 kg, huile 20 L, farine 50 kg, oignons 25 kg, lait en poudre en carton, concentré de tomate en carton), chacun avec 2 ou 3 paliers. Exemple pour le riz brisé 50 kg : 1 à 9 sacs à 275 000 GNF le sac, 10 à 49 sacs à 268 000, 50 sacs et plus (palette) à 260 000. Ce sont des prix d'exemple, à remplacer par les vrais prix relevés à Madina.
 - `boutiquiers.json` : 2 boutiquiers (quartiers Ratoma et Matoto).
 - `transporteurs.json` : 2 transporteurs (moto, tricycle).

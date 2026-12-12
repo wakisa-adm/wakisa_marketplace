@@ -11,6 +11,7 @@ import { EtapesCommande } from '@/components/EtapesCommande';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { Prix } from '@/components/Prix';
 import { QrCode } from '@/components/QrCode';
+import { MESSAGE_LIVRAISON_A_CONVENIR, quantiteAvecUnite } from '@/lib/catalogue';
 import { LIBELLES_STATUT } from '@/lib/commande';
 import { DELAI_LITIGE_H } from '@/lib/reglages';
 
@@ -45,10 +46,14 @@ function Contenu() {
       <Carte className="space-y-1">
         <p className="font-bold">{commande.produitNom}</p>
         <p className="text-sm text-slate-700">
-          {commande.quantite} {commande.unite}
-          {commande.quantite > 1 ? 's' : ''} · {commande.commune}
+          {quantiteAvecUnite(commande.quantite, commande.unite)} · {commande.commune}
         </p>
         <Prix montant={commande.total} />
+        {commande.livraisonAConvenir ? (
+          <p className="text-sm text-amber-800">
+            Hors livraison. {MESSAGE_LIVRAISON_A_CONVENIR}.
+          </p>
+        ) : null}
         <p className="text-sm">
           Statut : <strong>{LIBELLES_STATUT[commande.statut]}</strong>
         </p>

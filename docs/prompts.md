@@ -130,6 +130,7 @@ Propose ton plan avant de coder.
 Suis la skill wakisa-ecran.
 Construis les écrans transporteur 29, 25, 38, 39 et les écrans admin 14, 31, 15, 32.
 Transporteur : les commandes au statut "remise_coursier" deviennent des missions proposées. Accepter → "Je pars" ("en_route") → saisir le code de remise. Code correct → "livree", puis "cloturee" selon la règle de paiement. Mauvais code → message d'erreur (3 essais).
+Commandes dont la livraison est « à convenir avec le vendeur » (plus de 1 500 kg, champ livraisonAConvenir) : le transporteur voit « Rémunération sur devis », jamais 0 GNF.
 Admin : mise en page large sur ordinateur, en plus du mobile. Valider ou refuser les dossiers vendeurs, liste des commandes filtrable par statut, litiges avec décision (rembourser ou payer le vendeur → "cloturee"), versements et commissions du mois calculés depuis les commandes clôturées.
 Propose ton plan avant de coder.
 ```

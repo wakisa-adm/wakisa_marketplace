@@ -16,7 +16,7 @@ import type {
 } from './types';
 
 export const CLE_STORAGE_DEMO = 'wakisa_demo_etat_v1';
-const VERSION_ETAT = 1;
+const VERSION_ETAT = 2;
 
 function cloner<T>(valeur: T): T {
   return JSON.parse(JSON.stringify(valeur)) as T;

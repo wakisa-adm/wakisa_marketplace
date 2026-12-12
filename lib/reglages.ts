@@ -13,4 +13,11 @@ export const CODE_SMS_DEMO = '1234';
 export const INDICATIF_PAYS = '+224'; // Guinée
 export const SEUIL_MOTO_KG = 50; // moto si le poids total est inférieur à ce seuil
 export const SEUIL_TRICYCLE_KG = 500; // tricycle jusqu'à ce poids, camionnette au-delà
-export const SEUIL_LIVRAISON_SUR_DEVIS_KG = 1500; // au-delà : plusieurs voyages, livraison sur devis
+export const SEUIL_LIVRAISON_A_CONVENIR_KG = 1500; // au-delà : livraison à convenir avec le vendeur
+export const GROSSISTE_DEMO_ID = 'grossiste-a'; // grossiste connecté en démo
+export const DELAIS_PREPARATION_H = [12, 24, 48, 72]; // choix proposés au grossiste
+/** Réponses simulées : apparition, écart avec le prix catalogue, délai de préparation. */
+export const OFFRES_FACTICES = [
+  { apresMs: 3000, coefficientPrix: 0.99, delaiPreparationH: 48 },
+  { apresMs: 7000, coefficientPrix: 1.015, delaiPreparationH: 24 },
+];

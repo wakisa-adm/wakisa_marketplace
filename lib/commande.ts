@@ -1,4 +1,4 @@
-import { COMMISSION_GROS } from './reglages';
+import { calculerCommission } from './devis';
 import type {
   Commande,
   CommuneConakry,
@@ -77,12 +77,14 @@ interface ParametresCommande {
   fraisLivraison: number;
   commune: CommuneConakry;
   adresseRepere: string;
+  offre?: { id: string; prixTotal: number };
+  livraisonAConvenir?: boolean;
 }
 
 /** Crée une commande au statut « creee » (premier statut du cycle de vie). */
 export function creerCommande(p: ParametresCommande): Commande {
   const maintenant = new Date().toISOString();
-  const sousTotal = p.prixUnitaire * p.quantite;
+  const sousTotal = p.offre ? p.offre.prixTotal : p.prixUnitaire * p.quantite;
   const code = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
   return {
     id: `cmd-${Date.now()}`,
@@ -103,6 +105,8 @@ export function creerCommande(p: ParametresCommande): Commande {
     historique: [{ statut: 'creee', date: maintenant }],
     codeRemise: { code, essaisRestants: 3 },
     creeLe: maintenant,
+    ...(p.offre ? { offreId: p.offre.id } : {}),
+    ...(p.livraisonAConvenir ? { livraisonAConvenir: true } : {}),
   };
 }
 
@@ -144,7 +148,7 @@ export function creerPaiement(
   commande: Commande,
   mode: Paiement['mode']
 ): Paiement {
-  const commission = Math.round(commande.sousTotal * COMMISSION_GROS);
+  const commission = calculerCommission(commande.sousTotal);
   return {
     id: `pay-${commande.id}`,
     commandeId: commande.id,
