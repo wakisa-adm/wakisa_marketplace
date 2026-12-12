@@ -1,5 +1,5 @@
 // Administration : décision sur les litiges, versements et commissions du mois.
-import { changerStatut } from './commande';
+import { changerStatut, titreCommande } from './commande';
 import type { Commande, EtatDemo, Litige } from './types';
 
 export type DecisionLitige = NonNullable<Litige['decision']>;
@@ -63,7 +63,7 @@ export function versementsDuMois(etat: EtatDemo, maintenant: Date) {
     .map((c) => ({
       id: c.id,
       date: c.paiement!.vendeurPayeLe!,
-      produit: c.produitNom,
+      produit: titreCommande(c),
       beneficiaire: etat.grossistes.find((v) => v.id === c.vendeurId)?.nom ?? c.vendeurId,
       montant: c.paiement!.montantVendeur,
       commission: c.paiement!.commissionPlateforme,
@@ -75,7 +75,7 @@ export function versementsDuMois(etat: EtatDemo, maintenant: Date) {
     .map((c) => ({
       id: c.id,
       date: c.paiement!.transporteurPayeLe!,
-      produit: c.produitNom,
+      produit: titreCommande(c),
       beneficiaire:
         etat.transporteurs.find((t) => t.id === c.transport?.transporteurId)?.nom ??
         'Coursier (démo)',

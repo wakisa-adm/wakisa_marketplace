@@ -17,7 +17,7 @@ import type {
 } from './types';
 
 export const CLE_STORAGE_DEMO = 'wakisa_demo_etat_v1';
-const VERSION_ETAT = 3;
+const VERSION_ETAT = 4; // 4 : commandes à plusieurs lignes et panier
 
 function cloner<T>(valeur: T): T {
   return JSON.parse(JSON.stringify(valeur)) as T;
@@ -46,6 +46,7 @@ export function creerEtatInitial(): EtatDemo {
     offresDevis: [],
     commandes: commandesDeDepart(produits, boutiquiers, transporteurs, tarifsLivraison),
     missionsRefusees: [],
+    panier: null,
   };
 }
 

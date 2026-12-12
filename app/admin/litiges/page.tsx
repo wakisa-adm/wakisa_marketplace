@@ -6,7 +6,7 @@ import { Bouton } from '@/components/Bouton';
 import { Carte } from '@/components/Carte';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { LIBELLES_DECISION, decisionsPossibles } from '@/lib/admin';
-import { quantiteAvecUnite } from '@/lib/catalogue';
+import { LignesCommande } from '@/components/LignesCommande';
 import { formatDateHeure, formatPrix } from '@/lib/format';
 import { DELAI_LITIGE_H } from '@/lib/reglages';
 import type { Commande } from '@/lib/types';
@@ -15,9 +15,7 @@ function Entete({ commande }: { commande: Commande }) {
   const { etat } = useEtatDemo();
   return (
     <div>
-      <p className="font-bold text-base">
-        {quantiteAvecUnite(commande.quantite, commande.unite)} · {commande.produitNom}
-      </p>
+      <LignesCommande commande={commande} />
       <p className="text-slate-600">
         {etat.grossistes.find((v) => v.id === commande.vendeurId)?.nom} →{' '}
         {etat.boutiquiers.find((b) => b.id === commande.boutiquierId)?.nom} ·{' '}

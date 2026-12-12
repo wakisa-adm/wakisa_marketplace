@@ -20,16 +20,24 @@ import type {
 
 const DEPART: {
   id: string;
-  produitId: string;
-  quantite: number;
+  lignes: { produitId: string; quantite: number }[];
   mode: Paiement['mode'];
   refus?: string;
   ilYaH: number;
 }[] = [
-  { id: 'cmd-demo-1', produitId: 'prod-riz-brise-50', quantite: 12, mode: 'orange_money', ilYaH: 50 },
-  { id: 'cmd-demo-2', produitId: 'prod-sucre-50', quantite: 5, mode: 'areeba', ilYaH: 26 },
-  { id: 'cmd-demo-3', produitId: 'prod-oignons-25', quantite: 1, mode: 'livraison', ilYaH: 8 },
-  { id: 'cmd-demo-4', produitId: 'prod-huile-20', quantite: 10, mode: 'orange_money', refus: 'Produit abîmé', ilYaH: 3 },
+  { id: 'cmd-demo-1', lignes: [{ produitId: 'prod-riz-brise-50', quantite: 12 }], mode: 'orange_money', ilYaH: 50 },
+  // Commande panier (même grossiste) : sucre + farine, une seule livraison.
+  {
+    id: 'cmd-demo-2',
+    lignes: [
+      { produitId: 'prod-sucre-50', quantite: 5 },
+      { produitId: 'prod-farine-50', quantite: 4 },
+    ],
+    mode: 'areeba',
+    ilYaH: 26,
+  },
+  { id: 'cmd-demo-3', lignes: [{ produitId: 'prod-oignons-25', quantite: 1 }], mode: 'livraison', ilYaH: 8 },
+  { id: 'cmd-demo-4', lignes: [{ produitId: 'prod-huile-20', quantite: 10 }], mode: 'orange_money', refus: 'Produit abîmé', ilYaH: 3 },
 ];
 
 /** Étale les dates de l’historique (20 min entre chaque étape), sans sortir du mois. */
@@ -64,15 +72,20 @@ export function commandesDeDepart(
   const debutMois = new Date(maintenant.getFullYear(), maintenant.getMonth(), 1).getTime();
 
   return DEPART.flatMap((d) => {
-    const produit = produits.find((p) => p.id === d.produitId);
-    if (!produit) return [];
-    const livraison = coutLivraison(tarifs, acheteur.commune, d.quantite * produit.poidsUnitaireKg);
+    const lignes = d.lignes.flatMap((l) => {
+      const produit = produits.find((p) => p.id === l.produitId);
+      return produit
+        ? [{ produit, quantite: l.quantite, prixUnitaire: palierPourQuantite(produit, l.quantite).prixUnitaire }]
+        : [];
+    });
+    if (lignes.length === 0) return [];
+    const poids = lignes.reduce((t, l) => t + l.quantite * l.produit.poidsUnitaireKg, 0);
+    const livraison = coutLivraison(tarifs, acheteur.commune, poids);
     let c: Commande = {
       ...creerCommande({
         boutiquierId: acheteur.id,
-        produit,
-        quantite: d.quantite,
-        prixUnitaire: palierPourQuantite(produit, d.quantite).prixUnitaire,
+        vendeurId: lignes[0].produit.vendeurId,
+        lignes,
         fraisLivraison: livraison?.montant ?? 0,
         commune: acheteur.commune,
         adresseRepere: acheteur.repere,

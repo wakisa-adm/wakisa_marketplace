@@ -205,15 +205,30 @@ export interface HistoriqueStatut {
   note?: string;
 }
 
-export interface Commande {
-  id: string;
-  boutiquierId: string;
-  vendeurId: string;
+/** Une ligne de commande : un produit, sa quantité et le prix de son palier (figé). */
+export interface LigneCommande {
   produitId: string;
   produitNom: string;
   quantite: number;
   unite: string;
   prixUnitaire: number;
+  sousTotal: number;
+  poidsKg: number;
+}
+
+/** Panier : un seul grossiste. Les prix sont recalculés jusqu’à la commande. */
+export interface Panier {
+  vendeurId: string;
+  lignes: { produitId: string; quantite: number }[];
+}
+
+export interface Commande {
+  id: string;
+  boutiquierId: string;
+  vendeurId: string;
+  /** Une ligne par produit (commande panier), ou une seule (devis). */
+  lignes: LigneCommande[];
+  /** Total des marchandises : la commission s’applique sur ce montant seulement. */
   sousTotal: number;
   fraisLivraison: number;
   total: number;
@@ -250,4 +265,6 @@ export interface EtatDemo {
   commandes: Commande[];
   /** Missions que le transporteur a refusées (identifiants de commande). */
   missionsRefusees: string[];
+  /** Panier du boutiquier de la démo (un seul grossiste), ou null s’il est vide. */
+  panier: Panier | null;
 }

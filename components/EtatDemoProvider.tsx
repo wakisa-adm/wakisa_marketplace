@@ -17,6 +17,12 @@ import {
   simulerArriveeCoursier as simuler,
 } from '@/lib/commande';
 import { coutLivraison } from '@/lib/catalogue';
+import {
+  estEnConflit,
+  mettreDansPanier,
+  resumerPanier,
+  retirerDuPanier as retirerLigne,
+} from '@/lib/panier';
 import { trancherLitige as trancher, type DecisionLitige } from '@/lib/admin';
 import {
   accepterMission as accepter,
@@ -54,12 +60,12 @@ interface ContexteEtatDemo {
   changerRole: (role: RoleDemo) => void;
   connecter: (telephone: string, role: RoleDemo) => void;
   definirCommune: (commune: CommuneConakry) => void;
-  creerCommande: (
-    produit: Produit,
-    quantite: number,
-    prixUnitaire: number,
-    fraisLivraison: number
-  ) => string;
+  /** Ajoute ou remplace la quantité. false si le produit vient d’un autre grossiste. */
+  mettreAuPanier: (produit: Produit, quantite: number) => boolean;
+  retirerDuPanier: (produitId: string) => void;
+  viderPanier: () => void;
+  /** Crée la commande du panier et vide le panier. null si impossible (ex. plus de 1 500 kg). */
+  commanderPanier: () => string | null;
   payerCommande: (id: string, mode: Paiement['mode']) => void;
   refuserCommande: (id: string, motif: string) => void;
   publierDemande: (
@@ -143,31 +149,72 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
     [mettreAJourEtat]
   );
 
-  const creerCommande = useCallback(
-    (
-      produit: Produit,
-      quantite: number,
-      prixUnitaire: number,
-      fraisLivraison: number
-    ) => {
-      const boutiquier = etat.boutiquiers[0];
-      const commande = construireCommande({
-        boutiquierId: boutiquier.id,
-        produit,
-        quantite,
-        prixUnitaire,
-        fraisLivraison,
-        commune: etat.communeLivraison,
-        adresseRepere: boutiquier.repere,
-      });
+  const mettreAuPanier = useCallback(
+    (produit: Produit, quantite: number) => {
+      if (estEnConflit(etat.panier, produit)) return false;
       mettreAJourEtat((precedent) => ({
         ...precedent,
-        commandes: [...precedent.commandes, commande],
+        panier: mettreDansPanier(precedent.panier, produit, quantite),
       }));
-      return commande.id;
+      return true;
     },
-    [etat.boutiquiers, etat.communeLivraison, mettreAJourEtat]
+    [etat.panier, mettreAJourEtat]
   );
+
+  const retirerDuPanier = useCallback(
+    (produitId: string) =>
+      mettreAJourEtat((precedent) => ({
+        ...precedent,
+        panier: retirerLigne(precedent.panier, produitId),
+      })),
+    [mettreAJourEtat]
+  );
+
+  const viderPanier = useCallback(
+    () => mettreAJourEtat((precedent) => ({ ...precedent, panier: null })),
+    [mettreAJourEtat]
+  );
+
+  const commanderPanier = useCallback(() => {
+    const panier = etat.panier;
+    if (!panier) return null;
+    const resume = resumerPanier(
+      panier,
+      etat.produits,
+      etat.tarifsLivraison,
+      etat.communeLivraison
+    );
+    const quantitesValides = resume.lignes.every(
+      (l) => l.quantite >= l.produit.quantiteMin
+    );
+    if (resume.lignes.length === 0 || !resume.livraison || !quantitesValides) return null;
+    const boutiquier = etat.boutiquiers[0];
+    const commande = construireCommande({
+      boutiquierId: boutiquier.id,
+      vendeurId: panier.vendeurId,
+      lignes: resume.lignes.map((l) => ({
+        produit: l.produit,
+        quantite: l.quantite,
+        prixUnitaire: l.palier.prixUnitaire,
+      })),
+      fraisLivraison: resume.livraison.montant,
+      commune: etat.communeLivraison,
+      adresseRepere: boutiquier.repere,
+    });
+    mettreAJourEtat((precedent) => ({
+      ...precedent,
+      commandes: [...precedent.commandes, commande],
+      panier: null,
+    }));
+    return commande.id;
+  }, [
+    etat.panier,
+    etat.produits,
+    etat.tarifsLivraison,
+    etat.communeLivraison,
+    etat.boutiquiers,
+    mettreAJourEtat,
+  ]);
 
   const modifierCommande = useCallback(
     (id: string, transform: (c: Commande) => Commande) => {
@@ -254,11 +301,17 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
         demande.commune,
         demande.quantite * produit.poidsUnitaireKg
       );
+      // Commande séparée : le panier en cours n’est pas touché.
       const commande = construireCommande({
         boutiquierId: boutiquier.id,
-        produit: { ...produit, vendeurId: offre.vendeurId },
-        quantite: demande.quantite,
-        prixUnitaire: Math.round(offre.prixTotal / demande.quantite),
+        vendeurId: offre.vendeurId,
+        lignes: [
+          {
+            produit,
+            quantite: demande.quantite,
+            prixUnitaire: Math.round(offre.prixTotal / demande.quantite),
+          },
+        ],
         fraisLivraison: livraison?.montant ?? 0,
         livraisonAConvenir: livraison === null,
         offre: { id: offre.id, prixTotal: offre.prixTotal },
@@ -381,7 +434,10 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
         changerRole,
         connecter,
         definirCommune,
-        creerCommande,
+        mettreAuPanier,
+        retirerDuPanier,
+        viderPanier,
+        commanderPanier,
         payerCommande,
         refuserCommande,
         simulerArriveeCoursier,

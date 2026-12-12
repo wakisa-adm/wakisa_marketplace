@@ -7,7 +7,7 @@ import { LienBouton } from '@/components/Bouton';
 import { Carte } from '@/components/Carte';
 import { EnTete } from '@/components/EnTete';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
-import { quantiteAvecUnite } from '@/lib/catalogue';
+import { LignesCommande } from '@/components/LignesCommande';
 import { formatDateHeure, formatPrix } from '@/lib/format';
 import { estRefuseeParAcheteur } from '@/lib/transport';
 
@@ -41,9 +41,9 @@ function Contenu() {
           ✓
         </p>
         <p className="text-lg font-bold text-emerald-900">Livraison confirmée</p>
-        <p className="text-sm">
-          {quantiteAvecUnite(commande.quantite, commande.unite)} · {commande.produitNom}
-        </p>
+        <div className="text-left">
+          <LignesCommande commande={commande} />
+        </div>
         {commande.codeRemise.valideLe ? (
           <p className="text-xs text-slate-600">
             Remise validée le {formatDateHeure(commande.codeRemise.valideLe)}

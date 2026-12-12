@@ -5,10 +5,10 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { Bouton, LienBouton } from '@/components/Bouton';
 import { Carte } from '@/components/Carte';
+import { LignesCommande } from '@/components/LignesCommande';
 import { EnTete } from '@/components/EnTete';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { Viseur } from '@/components/Viseur';
-import { quantiteAvecUnite } from '@/lib/catalogue';
 import { LIBELLES_STATUT, rangSuivi } from '@/lib/commande';
 import { formatPrix } from '@/lib/format';
 import {
@@ -23,10 +23,8 @@ const A_REMETTRE = ['payee', 'a_payer_livraison', 'preparee'];
 function Resume({ commande }: { commande: Commande }) {
   return (
     <>
-      <p className="font-bold leading-snug">{commande.produitNom}</p>
-      <p>
-        {quantiteAvecUnite(commande.quantite, commande.unite)} · {commande.commune}
-      </p>
+      <LignesCommande commande={commande} />
+      <p>{commande.commune}</p>
       <p className="text-slate-600">{LIBELLES_STATUT[commande.statut]}</p>
     </>
   );
