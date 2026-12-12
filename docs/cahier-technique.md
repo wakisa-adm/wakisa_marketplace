@@ -48,8 +48,8 @@ Les numéros sont ceux de la maquette B2B. Rôles : **T** = tous, **B** = boutiq
 | 11 | Remise au coursier | G | Commande préparée, bouton « Scanner le QR du coursier » (scan simulé), passage au statut « Remise au coursier » |
 | 29 | Espace transporteur | C | Missions proposées : trajet (marché de Madina → quartier), poids, véhicule, rémunération |
 | 25 | Mission de transport | C | Détail de la mission, « Accepter » ou « Refuser » |
-| 38 | Mission en cours | C | Étapes retrait → en route → livraison, contacts (fictifs) du vendeur et de l'acheteur, bouton « Saisir le code de remise » |
-| 39 | Livraison confirmée | C | Code correct : confirmation, preuve de remise (photo simulée), « Paiement envoyé sur votre mobile money (démo) » |
+| 38 | Mission en cours | C | Étapes retrait → en route → livraison, contacts (fictifs) du vendeur et de l'acheteur, bouton « Remettre la marchandise ». Écran de remise « Remise à l'acheteur » : bouton facultatif « Photographier la marchandise » (appareil photo du téléphone, image réduite, jamais envoyée ni enregistrée), bouton principal « Scanner le QR de l'acheteur » (scan simulé), puis « Pas de QR ? Saisir le code » (4 chiffres, 3 essais). Après 3 mauvais codes, la saisie est bloquée mais le scan reste possible |
+| 39 | Livraison confirmée | C | QR scanné ou code correct : confirmation, preuve de remise (photo prise à la remise, perdue au rechargement ; sinon photo simulée), « Paiement envoyé sur votre mobile money (démo) » |
 | 14 | Admin · vendeurs | A | Dossiers de vérification à valider (pièce, photo du dépôt, mobile money), boutons Valider / Refuser |
 | 31 | Admin · commandes | A | Toutes les commandes avec leur statut, filtre par statut |
 | 15 | Admin · litiges | A | Commandes refusées ou en litige : motif, photo, code. Décision : rembourser l'acheteur ou payer le vendeur |
@@ -73,7 +73,7 @@ Les 4 écrans d'administration ont une **mise en page large** (ordinateur) en pl
 2. **Grossiste** : espace grossiste → répondre au devis avec un prix et un délai.
 3. **Boutiquier** : choisir l'offre → payer avec Orange Money (simulé) → voir le code de remise.
 4. **Grossiste** : remise au coursier → scanner le QR (simulé).
-5. **Transporteur** : accepter la mission → en route → saisir le code de remise.
+5. **Transporteur** : accepter la mission → en route → remettre la marchandise → scanner le QR de l'acheteur.
 6. **Boutiquier** : commande livrée. **Admin** : commande clôturée, versements vendeur et transporteur affichés.
 
 ## 5. Cycle de vie d'une commande

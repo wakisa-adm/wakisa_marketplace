@@ -21,6 +21,7 @@ import { trancherLitige as trancher, type DecisionLitige } from '@/lib/admin';
 import {
   accepterMission as accepter,
   partirEnLivraison,
+  scannerRemise,
   verifierCodeRemise,
   type ResultatCode,
 } from '@/lib/transport';
@@ -76,6 +77,10 @@ interface ContexteEtatDemo {
   refuserMission: (id: string) => void;
   partirMission: (id: string) => void;
   saisirCode: (id: string, code: string) => ResultatCode;
+  validerParScan: (id: string) => ResultatCode;
+  /** Photos de remise : en mémoire seulement, perdues au rechargement. */
+  photosRemise: Record<string, string>;
+  definirPhotoRemise: (id: string, photo: string) => void;
   trancherLitige: (id: string, decision: DecisionLitige) => void;
   deciderDossier: (id: string, statut: 'valide' | 'refuse') => void;
   simulerArriveeCoursier: (id: string) => void;
@@ -87,6 +92,8 @@ const EtatDemoContext = createContext<ContexteEtatDemo | null>(null);
 export function EtatDemoProvider({ children }: { children: ReactNode }) {
   const [etat, setEtat] = useState<EtatDemo>(() => creerEtatInitial());
   const [pret, setPret] = useState(false);
+  // Hors de `etat` : les photos ne vont jamais dans le localStorage.
+  const [photosRemise, setPhotosRemise] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setEtat(chargerEtatDemo());
@@ -328,6 +335,21 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
     },
     [etat.commandes, modifierCommande]
   );
+  const validerParScan = useCallback(
+    (id: string): ResultatCode => {
+      const commande = etat.commandes.find((c) => c.id === id);
+      if (!commande) return 'bloque';
+      const { commande: suivante, resultat } = scannerRemise(commande);
+      modifierCommande(id, () => suivante);
+      return resultat;
+    },
+    [etat.commandes, modifierCommande]
+  );
+
+  const definirPhotoRemise = useCallback((id: string, photo: string) => {
+    setPhotosRemise((precedent) => ({ ...precedent, [id]: photo }));
+  }, []);
+
   const trancherLitige = useCallback(
     (id: string, decision: DecisionLitige) =>
       modifierCommande(id, (c) => trancher(c, decision)),
@@ -347,6 +369,7 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
   const reinitialiserDemo = useCallback(() => {
     const initial = reinitialiserStorage();
     setEtat(initial);
+    setPhotosRemise({});
   }, []);
 
   return (
@@ -372,6 +395,9 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
         refuserMission,
         partirMission,
         saisirCode,
+        validerParScan,
+        photosRemise,
+        definirPhotoRemise,
         trancherLitige,
         deciderDossier,
         reinitialiserDemo,
