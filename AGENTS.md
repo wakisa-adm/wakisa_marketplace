@@ -48,4 +48,5 @@ Documents de référence (à lire avant toute étape) :
 - Avant chaque étape : propose un plan court (fichiers créés ou modifiés, écrans touchés) et attends la validation.
 - Après chaque étape : lance le site, vérifie les écrans dans le navigateur intégré à 360 px de large, puis donne un résumé : ce qui marche, ce qui reste, comment le tester en cliquant.
 - Une étape à la fois. Ne commence pas l'étape suivante sans qu'on te le demande.
+- Avant `npm run build`, arrête le serveur de dev (et ne lance jamais `npm install` en même temps). Relance le serveur après le build.
 - Pour construire ou modifier un écran, suis la skill `wakisa-ecran`.
