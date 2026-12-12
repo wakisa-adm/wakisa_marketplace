@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { BadgeVerifie } from '@/components/BadgeVerifie';
 import { Bouton, LienBouton } from '@/components/Bouton';
@@ -15,19 +15,25 @@ import {
   COMMUNES,
   LIBELLES_VEHICULE,
   MESSAGE_LIVRAISON_A_CONVENIR,
-  coutLivraison,
+  quantiteAvecUnite,
   messagePalier,
   palierPourQuantite,
 } from '@/lib/catalogue';
-import { formatPrix } from '@/lib/format';
+import { formatPoids, formatPrix } from '@/lib/format';
+import {
+  estEnConflit,
+  mettreDansPanier,
+  quantiteDansPanier,
+  resumerPanier,
+} from '@/lib/panier';
 import type { CommuneConakry } from '@/lib/types';
 
 function FicheProduit() {
   const id = useSearchParams().get('id');
-  const router = useRouter();
-  const { etat, pret, definirCommune, creerCommande } = useEtatDemo();
+  const { etat, pret, definirCommune, mettreAuPanier, viderPanier } = useEtatDemo();
   const produit = etat.produits.find((p) => p.id === id);
   const [saisie, setSaisie] = useState<number | null>(null);
+  const [ajoute, setAjoute] = useState<'ajoute' | 'mis_a_jour' | null>(null);
 
   if (!produit) {
     return (
@@ -46,23 +52,38 @@ function FicheProduit() {
   }
 
   const vendeur = etat.grossistes.find((v) => v.id === produit.vendeurId);
-  const quantite = saisie ?? produit.quantiteMin;
+  // Déjà dans le panier : le champ reprend cette quantité, qui sera REMPLACÉE (jamais additionnée).
+  const dejaDansPanier = quantiteDansPanier(etat.panier, produit.id);
+  const conflit = estEnConflit(etat.panier, produit);
+  const vendeurPanier = etat.grossistes.find((v) => v.id === etat.panier?.vendeurId);
+  const quantite = saisie ?? dejaDansPanier ?? produit.quantiteMin;
   const valide = Number.isInteger(quantite) && quantite >= produit.quantiteMin;
   const palier = palierPourQuantite(produit, quantite);
-  const poids = quantite * produit.poidsUnitaireKg;
-  const livraison = coutLivraison(etat.tarifsLivraison, etat.communeLivraison, poids);
   const sousTotal = palier.prixUnitaire * quantite;
-  const peutCommander = valide && livraison !== null;
+  // Livraison sur le poids total du panier, tel qu'il serait avec cette quantité.
+  const panierApres = conflit ? null : mettreDansPanier(etat.panier, produit, quantite);
+  const autresLignes = (panierApres?.lignes.length ?? 1) > 1;
+  const resume = resumerPanier(
+    valide && panierApres ? panierApres : { vendeurId: produit.vendeurId, lignes: [{ produitId: produit.id, quantite }] },
+    etat.produits,
+    etat.tarifsLivraison,
+    etat.communeLivraison
+  );
+  const poids = resume.poidsKg;
+  const livraison = resume.livraison;
+  const peutAjouter = valide && livraison !== null && !conflit;
+  const nbLignesPanier = etat.panier?.lignes.length ?? 0;
 
-  function commander() {
-    if (!produit || !valide || !livraison) return;
-    const idCommande = creerCommande(
-      produit,
-      quantite,
-      palier.prixUnitaire,
-      livraison.montant
-    );
-    router.push(`/paiement?id=${idCommande}`);
+  function ajouter() {
+    if (!produit || !peutAjouter) return;
+    if (mettreAuPanier(produit, quantite)) {
+      setAjoute(dejaDansPanier !== null ? 'mis_a_jour' : 'ajoute');
+    }
+  }
+
+  function changerQuantite(q: number) {
+    setSaisie(q);
+    setAjoute(null);
   }
 
   return (
@@ -100,12 +121,17 @@ function FicheProduit() {
         <label htmlFor="quantite" className="block text-sm font-semibold">
           Quantité ({produit.unite}s) · minimum {produit.quantiteMin}
         </label>
+        {dejaDansPanier !== null ? (
+          <p className="text-sm font-semibold text-amber-900 bg-amber-50 rounded px-2 py-1">
+            Déjà {quantiteAvecUnite(dejaDansPanier, produit.unite)} dans votre panier
+          </p>
+        ) : null}
         <div className="flex gap-2">
           <button
             type="button"
             aria-label="Moins"
-            onClick={() => setSaisie(Math.max(produit.quantiteMin, quantite - 1))}
-            className="w-12 min-h-[48px] rounded-lg border border-slate-300 bg-white text-xl font-bold cursor-pointer"
+            onClick={() => changerQuantite(Math.max(produit.quantiteMin, quantite - 1))}
+            className="w-12 shrink-0 min-h-[48px] rounded-lg border border-slate-300 bg-white text-xl font-bold cursor-pointer"
           >
             −
           </button>
@@ -115,14 +141,14 @@ function FicheProduit() {
             inputMode="numeric"
             min={produit.quantiteMin}
             value={Number.isNaN(quantite) ? '' : quantite}
-            onChange={(e) => setSaisie(e.target.value === '' ? NaN : Number(e.target.value))}
-            className="flex-1 min-h-[48px] rounded-lg border border-slate-300 bg-white text-center text-lg font-semibold"
+            onChange={(e) => changerQuantite(e.target.value === '' ? NaN : Number(e.target.value))}
+            className="flex-1 min-w-0 min-h-[48px] rounded-lg border border-slate-300 bg-white text-center text-lg font-semibold"
           />
           <button
             type="button"
             aria-label="Plus"
-            onClick={() => setSaisie((Number.isNaN(quantite) ? 0 : quantite) + 1)}
-            className="w-12 min-h-[48px] rounded-lg border border-slate-300 bg-white text-xl font-bold cursor-pointer"
+            onClick={() => changerQuantite((Number.isNaN(quantite) ? 0 : quantite) + 1)}
+            className="w-12 shrink-0 min-h-[48px] rounded-lg border border-slate-300 bg-white text-xl font-bold cursor-pointer"
           >
             +
           </button>
@@ -157,33 +183,62 @@ function FicheProduit() {
         {valide && livraison ? (
           <dl className="text-sm space-y-1">
             <div className="flex justify-between">
-              <dt>Produits</dt>
+              <dt>Ce produit</dt>
               <dd>
                 <Prix montant={sousTotal} monnaie={produit.monnaie} className="font-semibold" />
               </dd>
             </div>
             <div className="flex justify-between">
               <dt>
-                Livraison ({LIBELLES_VEHICULE[livraison.vehicule]}, {poids} kg)
+                Livraison{autresLignes ? ' du panier' : ''} ({LIBELLES_VEHICULE[livraison.vehicule]}, {formatPoids(poids)})
               </dt>
               <dd>
                 <Prix montant={livraison.montant} monnaie={produit.monnaie} className="font-semibold" />
               </dd>
             </div>
             <div className="flex justify-between border-t border-slate-200 pt-1 text-base">
-              <dt className="font-bold">Total</dt>
+              <dt className="font-bold">{autresLignes ? 'Total du panier' : 'Total'}</dt>
               <dd>
-                <Prix montant={sousTotal + livraison.montant} monnaie={produit.monnaie} className="font-bold text-emerald-800" />
+                <Prix montant={resume.sousTotal + livraison.montant} monnaie={produit.monnaie} className="font-bold text-emerald-800" />
               </dd>
             </div>
           </dl>
         ) : null}
         {valide && !livraison ? (
           <p role="status" className="text-sm font-semibold text-amber-800">
-            {MESSAGE_LIVRAISON_A_CONVENIR} ({poids} kg). Demandez un devis.
+            {MESSAGE_LIVRAISON_A_CONVENIR} ({formatPoids(poids)}).{' '}
+            {autresLignes
+              ? 'Réduisez le panier, ou demandez un devis pour ce produit.'
+              : 'Demandez un devis.'}
           </p>
         ) : null}
       </Carte>
+
+      {conflit ? (
+        <Carte className="bg-amber-50 border-amber-300 space-y-2">
+          <p role="alert" className="text-sm font-semibold text-amber-900">
+            Votre panier contient des produits de {vendeurPanier?.nom}. Terminez cette
+            commande ou videz le panier.
+          </p>
+          <LienBouton href="/panier">Voir le panier</LienBouton>
+          <Bouton variante="secondaire" onClick={viderPanier}>
+            Vider le panier
+          </Bouton>
+        </Carte>
+      ) : null}
+
+      {ajoute ? (
+        <Carte className="bg-emerald-50 border-emerald-300 space-y-2">
+          <p role="status" className="text-sm font-semibold text-emerald-900">
+            ✓ {ajoute === 'ajoute' ? 'Ajouté au panier' : 'Panier mis à jour'} :{' '}
+            {quantiteAvecUnite(quantite, produit.unite)}
+          </p>
+          <LienBouton href="/panier">Voir le panier ({nbLignesPanier})</LienBouton>
+          <LienBouton href="/catalogue" variante="secondaire">
+            Continuer mes achats
+          </LienBouton>
+        </Carte>
+      ) : null}
 
       <div className="space-y-2 pt-1">
         <LienBouton
@@ -192,9 +247,11 @@ function FicheProduit() {
         >
           Demander un devis
         </LienBouton>
-        <Bouton onClick={commander} disabled={!peutCommander}>
-          Commander
-        </Bouton>
+        {!conflit && !ajoute ? (
+          <Bouton onClick={ajouter} disabled={!peutAjouter}>
+            {dejaDansPanier !== null ? 'Mettre à jour le panier' : 'Ajouter au panier'}
+          </Bouton>
+        ) : null}
       </div>
     </div>
   );

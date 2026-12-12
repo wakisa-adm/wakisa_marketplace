@@ -3,6 +3,7 @@
 
 import { LienBouton } from '@/components/Bouton';
 import { Carte } from '@/components/Carte';
+import { LignesCommande } from '@/components/LignesCommande';
 import { EnTete } from '@/components/EnTete';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { Prix } from '@/components/Prix';
@@ -87,10 +88,8 @@ export default function EspaceGrossiste() {
               ) : null}
               {aPreparer.map((c) => (
                 <Carte key={c.id} className="space-y-1 text-sm">
-                  <p className="font-bold">{c.produitNom}</p>
-                  <p>
-                    {quantiteAvecUnite(c.quantite, c.unite)} · {c.commune}
-                  </p>
+                  <LignesCommande commande={c} />
+                  <p>{c.commune}</p>
                   <p className="text-slate-600">{LIBELLES_STATUT[c.statut]}</p>
                   <LienBouton
                     href={`/grossiste/remise?id=${c.id}`}

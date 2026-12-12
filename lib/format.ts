@@ -21,6 +21,19 @@ export function formatTelephone(chiffres: string): string {
   return m ? `${INDICATIF_PAYS} ${m[1]} ${m[2]} ${m[3]} ${m[4]}` : chiffres;
 }
 
+/** Chiffres groupés par milliers avec une espace : 1650 -> "1 650". */
+function grouperMilliers(nombre: number): string {
+  return nombre.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+/**
+ * Formate un poids comme les prix, avec une espace pour les milliers.
+ * Exemple : formatPoids(1650) -> "1 650 kg"
+ */
+export function formatPoids(kg: number): string {
+  return `${grouperMilliers(Math.round(kg))} kg`;
+}
+
 /**
  * Formate un montant avec des espaces comme séparateur de milliers.
  * Exemple : formatPrix(275000) -> "275 000 GNF"
@@ -32,7 +45,7 @@ export function formatPrix(
   const arrondi = Math.round(montant);
   const signe = arrondi < 0 ? '-' : '';
   const chiffres = Math.abs(arrondi).toString();
-  const groupe = chiffres.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const groupe = grouperMilliers(Number(chiffres));
 
   if (monnaie === 'EUR') {
     return `${signe}${groupe} €`;

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { Bouton } from '@/components/Bouton';
 import { Carte } from '@/components/Carte';
+import { LignesCommande } from '@/components/LignesCommande';
 import { EnTete } from '@/components/EnTete';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { DELAI_LITIGE_H } from '@/lib/reglages';
@@ -57,6 +58,12 @@ function Contenu() {
 
   return (
     <div className="space-y-3">
+      <Carte className="space-y-2">
+        <LignesCommande commande={cmd} />
+        <p className="text-sm font-semibold text-amber-900">
+          Le refus porte sur toute la commande{cmd.lignes.length > 1 ? ' (tous les produits)' : ''}.
+        </p>
+      </Carte>
       <fieldset className="space-y-2">
         <legend className="text-sm font-semibold mb-1">Pourquoi refusez-vous ?</legend>
         {MOTIFS.map((m) => (

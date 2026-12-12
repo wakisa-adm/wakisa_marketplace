@@ -1,8 +1,10 @@
 import { calculerCommission } from './devis';
 import { REGLE_PAIEMENT_VENDEUR } from './reglages';
+import { quantiteAvecUnite } from './catalogue';
 import type {
   Commande,
   CommuneConakry,
+  LigneCommande,
   Paiement,
   Produit,
   StatutCommande,
@@ -72,9 +74,8 @@ export function changerStatut(
 
 interface ParametresCommande {
   boutiquierId: string;
-  produit: Produit;
-  quantite: number;
-  prixUnitaire: number;
+  vendeurId: string;
+  lignes: { produit: Produit; quantite: number; prixUnitaire: number }[];
   fraisLivraison: number;
   commune: CommuneConakry;
   adresseRepere: string;
@@ -85,23 +86,29 @@ interface ParametresCommande {
 /** Crée une commande au statut « creee » (premier statut du cycle de vie). */
 export function creerCommande(p: ParametresCommande): Commande {
   const maintenant = new Date().toISOString();
-  const sousTotal = p.offre ? p.offre.prixTotal : p.prixUnitaire * p.quantite;
+  const lignes: LigneCommande[] = p.lignes.map((l) => ({
+    produitId: l.produit.id,
+    produitNom: l.produit.nom,
+    quantite: l.quantite,
+    unite: l.produit.unite,
+    prixUnitaire: l.prixUnitaire,
+    // Devis : une seule ligne, au prix total de l’offre.
+    sousTotal: p.offre ? p.offre.prixTotal : l.prixUnitaire * l.quantite,
+    poidsKg: l.quantite * l.produit.poidsUnitaireKg,
+  }));
+  const sousTotal = lignes.reduce((t, l) => t + l.sousTotal, 0);
   const code = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
   return {
     id: `cmd-${Date.now()}`,
     boutiquierId: p.boutiquierId,
-    vendeurId: p.produit.vendeurId,
-    produitId: p.produit.id,
-    produitNom: p.produit.nom,
-    quantite: p.quantite,
-    unite: p.produit.unite,
-    prixUnitaire: p.prixUnitaire,
+    vendeurId: p.vendeurId,
+    lignes,
     sousTotal,
     fraisLivraison: p.fraisLivraison,
     total: sousTotal + p.fraisLivraison,
     commune: p.commune,
     adresseRepere: p.adresseRepere,
-    poidsTotalKg: p.quantite * p.produit.poidsUnitaireKg,
+    poidsTotalKg: lignes.reduce((t, l) => t + l.poidsKg, 0),
     statut: 'creee',
     historique: [{ statut: 'creee', date: maintenant }],
     codeRemise: { code, essaisRestants: 3 },
@@ -109,6 +116,20 @@ export function creerCommande(p: ParametresCommande): Commande {
     ...(p.offre ? { offreId: p.offre.id } : {}),
     ...(p.livraisonAConvenir ? { livraisonAConvenir: true } : {}),
   };
+}
+
+/** Titre court : « Riz brisé 50 kg », « Riz brisé 50 kg + Sucre 50 kg », « Riz brisé 50 kg + 2 autres ». */
+export function titreCommande(commande: Commande): string {
+  const [premiere, ...autres] = commande.lignes;
+  if (!premiere) return 'Commande';
+  if (autres.length === 0) return premiere.produitNom;
+  if (autres.length === 1) return `${premiere.produitNom} + ${autres[0].produitNom}`;
+  return `${premiere.produitNom} + ${autres.length} autres`;
+}
+
+/** « 12 sacs · Riz brisé 50 kg ». */
+export function libelleLigne(ligne: LigneCommande): string {
+  return `${quantiteAvecUnite(ligne.quantite, ligne.unite)} · ${ligne.produitNom}`;
 }
 
 /** Rang de chaque statut dans le parcours affiché au boutiquier. */

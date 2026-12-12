@@ -19,7 +19,8 @@ export function Prix({
   return (
     <span className={className}>
       {prefixe}
-      {formatPrix(montant, monnaie)}
+      {/* Un prix ne se coupe jamais en deux lignes (« 130 000 / GNF »). */}
+      <span className="whitespace-nowrap">{formatPrix(montant, monnaie)}</span>
       {suffixe}
     </span>
   );

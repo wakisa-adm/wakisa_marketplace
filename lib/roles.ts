@@ -27,6 +27,8 @@ const ROLE_PAR_SECTION: Record<string, RoleDemo> = {
   paiement: 'boutiquier',
   suivi: 'boutiquier',
   refus: 'boutiquier',
+  panier: 'boutiquier',
+  commandes: 'boutiquier',
 };
 
 /**

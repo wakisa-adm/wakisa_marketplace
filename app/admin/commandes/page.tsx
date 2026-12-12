@@ -5,17 +5,10 @@ import { useState } from 'react';
 import { AdminCadre } from '@/components/AdminCadre';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { TableauAdmin } from '@/components/TableauAdmin';
-import { quantiteAvecUnite } from '@/lib/catalogue';
-import { LIBELLES_STATUT } from '@/lib/commande';
+import { BadgeStatut } from '@/components/BadgeStatut';
+import { LIBELLES_STATUT, libelleLigne } from '@/lib/commande';
 import { formatDateHeure, formatPrix } from '@/lib/format';
 import type { Commande, StatutCommande } from '@/lib/types';
-
-const COULEUR_STATUT: Partial<Record<StatutCommande, string>> = {
-  cloturee: 'bg-emerald-100 text-emerald-900',
-  litige: 'bg-red-100 text-red-900',
-  refusee: 'bg-red-100 text-red-900',
-  creee: 'bg-slate-100 text-slate-800',
-};
 
 function Contenu() {
   const { etat } = useEtatDemo();
@@ -51,7 +44,15 @@ function Contenu() {
           { titre: 'Date', rendu: (c) => <span className="whitespace-nowrap">{formatDateHeure(c.creeLe)}</span> },
           {
             titre: 'Produit',
-            rendu: (c) => `${quantiteAvecUnite(c.quantite, c.unite)} · ${c.produitNom}`,
+            rendu: (c) => (
+              <span className="block">
+                {c.lignes.map((l) => (
+                  <span key={l.produitId} className="block">
+                    {libelleLigne(l)}
+                  </span>
+                ))}
+              </span>
+            ),
           },
           {
             titre: 'Vendeur',
@@ -76,15 +77,7 @@ function Contenu() {
           },
           {
             titre: 'Statut',
-            rendu: (c) => (
-              <span
-                className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                  COULEUR_STATUT[c.statut] ?? 'bg-amber-100 text-amber-900'
-                }`}
-              >
-                {LIBELLES_STATUT[c.statut]}
-              </span>
-            ),
+            rendu: (c) => <BadgeStatut statut={c.statut} />,
           },
         ]}
       />

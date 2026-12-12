@@ -18,7 +18,7 @@ import {
   quantiteAvecUnite,
 } from '@/lib/catalogue';
 import { demandeAvecOffres } from '@/lib/devis';
-import { LIBELLES_STATUT } from '@/lib/commande';
+import { LIBELLES_STATUT, titreCommande } from '@/lib/commande';
 import type { CategorieProduit, CommuneConakry } from '@/lib/types';
 
 export default function Catalogue() {
@@ -27,9 +27,12 @@ export default function Catalogue() {
   const [categorie, setCategorie] = useState<CategorieProduit | 'tous'>('tous');
 
   const produits = filtrerProduits(etat.produits, recherche, categorie);
-  const derniere = etat.commandes
+  const mesCommandes = etat.commandes
     .filter((c) => c.boutiquierId === etat.boutiquiers[0]?.id)
-    .sort((a, b) => b.creeLe.localeCompare(a.creeLe))[0];
+    .sort((a, b) => b.creeLe.localeCompare(a.creeLe));
+  const derniere = mesCommandes[0];
+  const panier = etat.panier;
+  const vendeurPanier = etat.grossistes.find((v) => v.id === panier?.vendeurId);
   const vendeurs = new Map(etat.grossistes.map((v) => [v.id, v]));
   // Rafraîchi chaque seconde : les offres simulées arrivent quelques secondes après la demande.
   const maintenant = useMaintenant(1000);
@@ -63,19 +66,38 @@ export default function Catalogue() {
             </Carte>
           </Link>
         ) : null}
-        {derniere ? (
-          <Link
-            href={`/${derniere.statut === 'creee' ? 'paiement' : 'suivi'}?id=${derniere.id}`}
-            className="block"
-          >
-            <Carte className="flex items-center justify-between gap-2 border-emerald-300">
+        {panier ? (
+          <Link href="/panier" className="block">
+            <Carte className="flex items-center justify-between gap-2 border-emerald-300 bg-emerald-50">
               <span className="min-w-0">
-                <span className="block font-semibold">Ma dernière commande</span>
+                <span className="block font-semibold">
+                  Mon panier · {panier.lignes.length} produit
+                  {panier.lignes.length > 1 ? 's' : ''}
+                </span>
                 <span className="block text-xs text-slate-600 truncate">
-                  {derniere.produitNom} · {LIBELLES_STATUT[derniere.statut]}
+                  {vendeurPanier?.nom}
                 </span>
               </span>
-              <span className="shrink-0 text-sm font-semibold text-emerald-700">Voir</span>
+              <span className="shrink-0 text-sm font-semibold text-emerald-700">
+                Voir →
+              </span>
+            </Carte>
+          </Link>
+        ) : null}
+        {derniere ? (
+          <Link href="/commandes" className="block">
+            <Carte className="flex items-center justify-between gap-2">
+              <span className="min-w-0">
+                <span className="block font-semibold">
+                  Mes commandes ({mesCommandes.length})
+                </span>
+                <span className="block text-xs text-slate-600 truncate">
+                  Dernière : {titreCommande(derniere)} · {LIBELLES_STATUT[derniere.statut]}
+                </span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold text-emerald-700">
+                Voir →
+              </span>
             </Carte>
           </Link>
         ) : null}

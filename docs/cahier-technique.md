@@ -21,7 +21,7 @@ Le prototype doit aussi :
 - Tout l'état est gardé dans le localStorage du navigateur. Chaque testeur a donc sa propre démo.
 - **Le rôle suit la page** : une page ouverte par son adresse (lien partagé) met le bandeau sur le bon rôle (`/admin` → équipe Wakisa, `/grossiste` → grossiste, `/transporteur` → transporteur, pages d'achat → boutiquier). Les pages publiques (accueil, profil, connexion, argent protégé, démo guidée) gardent le rôle actuel.
 - **Démo guidée** (`/demo-guidee`) : lien discret sur l'accueil, qui rappelle les 6 étapes du parcours de la section 4, avec un lien vers l'écran de départ de chaque rôle.
-- Sur le catalogue, un rappel « N offre(s) reçue(s) sur votre demande de devis → Voir » mène à la liste des offres, à côté de « Ma dernière commande ».
+- Sur le catalogue, un rappel « N offre(s) reçue(s) sur votre demande de devis → Voir » mène à la liste des offres, à côté du panier et de « Mes commandes ».
 - La démo n'est **pas indexée** par les moteurs de recherche (balise `noindex` sur toutes les pages, `robots.txt` qui interdit tout) : ce sont de fausses données.
 
 ## 3. Écrans du prototype (22 + 6 en option)
@@ -36,10 +36,12 @@ Les numéros sont ceux de la maquette B2B. Rôles : **T** = tous, **B** = boutiq
 | 4 | Choix du profil | T | Boutiquier, Grossiste, Transporteur. « Producteur » et « Importateur » grisés avec la mention « Bientôt disponible » |
 | 19 | Connexion | T | Numéro de téléphone, puis code SMS à 4 chiffres. Le code de démo `1234` s'affiche dans une bulle « SMS (démo) » |
 | 18 | Argent protégé | T | Les 4 étapes : je commande → le vendeur prépare → je vérifie et donne mon code → le vendeur est payé. Délais tirés de `lib/reglages.ts` |
-| 1 | Catalogue gros | B | Recherche, quartier de livraison, catégories (riz, sucre, huile, farine, oignons, lait), cartes produit avec photo, prix « dès … GNF », quantité minimum, badge « Vendeur vérifié ». Bandeau « Demander un devis » |
-| 2 | Fiche produit | B | Paliers (sac / carton / palette) avec quantité minimum et prix, choix de la quantité (le palier s'applique tout seul), coût de livraison selon le quartier, boutons « Commander » et « Demander un devis » |
+| 1 | Catalogue gros | B | Recherche, quartier de livraison, catégories (riz, sucre, huile, farine, oignons, lait), cartes produit avec photo, prix « dès … GNF », quantité minimum, badge « Vendeur vérifié ». Bandeau « Demander un devis ». En haut : « Mon panier » (s'il n'est pas vide) et « Mes commandes (N) » |
+| 2 | Fiche produit | B | Paliers (sac / carton / palette) avec quantité minimum et prix, choix de la quantité (le palier s'applique tout seul), coût de livraison selon le quartier (sur le poids total du panier), boutons « Ajouter au panier » et « Demander un devis ». Produit déjà dans le panier : « Déjà 10 sacs dans votre panier », champ prérempli, bouton « Mettre à jour le panier » (la quantité est remplacée, jamais additionnée). Produit d'un autre grossiste : « Votre panier contient des produits de [grossiste]. Terminez cette commande ou videz le panier. » |
 | 3 | Demande de devis | B | Formulaire court (produit, quantité, quartier, date souhaitée), puis liste des offres reçues (simulées : 2 à 3 grossistes répondent avec prix et délai), « Choisir cette offre » |
-| 20 | Paiement | B | Récapitulatif (produit, quantité, prix, livraison), adresse avec point de repère, choix Orange Money / Areeba / Paiement à la livraison. Mobile money : écran imitant la confirmation (« Démo : aucun argent n'est débité ») |
+| — | Panier | B | Un seul grossiste. Lignes avec le prix de leur palier, « Changer la quantité » (retour à la fiche), « Retirer ». Marchandises, livraison sur le poids total (véhicule), total, quartier. « Commander » (bloqué au-delà de 1 500 kg : livraison à convenir), « Vider le panier » |
+| — | Mes commandes | B | Toutes les commandes du boutiquier, la plus récente en haut : produits, vendeur, date, total, statut. Mène au paiement ou au suivi |
+| 20 | Paiement | B | Récapitulatif (lignes, quantités, prix, livraison), adresse avec point de repère, choix Orange Money / Areeba / Paiement à la livraison. Mobile money : écran imitant la confirmation (« Démo : aucun argent n'est débité ») |
 | 8 | Suivi et code de remise | B | Étapes de la commande (cycle de vie), code de remise à 4 chiffres et son QR code, rappel : « Vérifiez la marchandise avant de donner votre code » |
 | 33 | Refus à la livraison | B | Motif (liste), photo obligatoire (champ simulé), message : « Seule la course est facturée au vendeur, décision sous 72 h » |
 | 9 | Espace grossiste | G | Demandes de devis à traiter (avec le temps restant sur 24 h), commandes à préparer, raccourcis |
@@ -76,13 +78,29 @@ Les 4 écrans d'administration ont une **mise en page large** (ordinateur) en pl
 5. **Transporteur** : accepter la mission → en route → remettre la marchandise → scanner le QR de l'acheteur.
 6. **Boutiquier** : commande livrée. **Admin** : commande clôturée, versements vendeur et transporteur affichés.
 
+### Second parcours : le panier
+
+1. **Boutiquier** : Riz brisé 50 kg → 10 sacs → « Ajouter au panier » → « Continuer mes achats » → Sucre blanc 50 kg → 5 sacs → « Ajouter au panier » → « Voir le panier » → « Commander » → payer avec Orange Money.
+2. **Grossiste** (Comptoir Madina A) : une seule commande avec les 2 lignes → « Commande prête » → scanner le QR du coursier.
+3. **Transporteur** : une seule mission (750 kg, camionnette) → accepter → « Je pars » → « Remettre la marchandise » → scanner le QR de l'acheteur.
+4. **Boutiquier** : « Mes commandes » → clôturée. **Admin** : les 2 lignes, un seul versement vendeur.
+
+### Règles du panier
+
+- Un panier = un seul grossiste. Chaque ligne garde ses prix dégressifs et respecte la quantité minimale de son produit.
+- Commission sur le total des marchandises uniquement. Livraison calculée sur le poids total, avec les seuils existants (moto, tricycle, camionnette, livraison à convenir au-delà de 1 500 kg : la commande est alors bloquée).
+- Une commande panier = une livraison, un code de remise, un QR, une mission, un versement vendeur. Grossiste, transporteur et admin voient le détail des lignes.
+- Le refus à la livraison porte sur toute la commande (pas de refus partiel).
+- Le devis reste hors panier, par produit. Une offre acceptée crée une commande séparée : le panier en cours n'est pas touché.
+- Le panier est gardé dans l'état de démo (localStorage), vidé après « Commander » et par « Réinitialiser la démo ».
+
 ## 5. Cycle de vie d'une commande
 
 Statuts (dans `lib/commande.ts`) :
 
 | Statut | Signification | Déclencheur |
 |---|---|---|
-| `creee` | Commande passée | Boutiquier : « Commander » ou choix d'une offre de devis |
+| `creee` | Commande passée | Boutiquier : « Commander » dans le panier, ou choix d'une offre de devis |
 | `payee` | Payée en mobile money (simulé) | Boutiquier : confirmation du paiement |
 | `a_payer_livraison` | Paiement à la livraison choisi | Boutiquier : choix « À la livraison » |
 | `preparee` | Prête à partir | Grossiste : « Commande prête » |
@@ -92,6 +110,8 @@ Statuts (dans `lib/commande.ts`) :
 | `cloturee` | Vendeur et transporteur payés (simulé) | Automatique après `livree`, selon la règle de paiement |
 | `refusee` | L'acheteur refuse la marchandise | Boutiquier : écran 33 |
 | `litige` | Décision attendue (72 h) | Automatique après `refusee` |
+
+Une commande porte une liste de **lignes** (produit, quantité, unité, prix du palier figé, sous-total, poids) : une ligne pour un devis, une ou plusieurs pour un panier. Le reste est commun à la commande : vendeur, total des marchandises (base de la commission), poids total, livraison, code de remise, paiement, mission, litige. Format de l'état de démo : version 4.
 
 Transitions permises : `creee → payee | a_payer_livraison → preparee → remise_coursier → en_route → livree → cloturee`, et `en_route → refusee → litige → cloturee` (décision de l'admin). Toute autre transition est refusée par `changerStatut()`.
 
@@ -125,7 +145,7 @@ Toutes les données sont **inventées** et doivent être marquées comme telles.
 - `transporteurs.json` : 3 transporteurs (moto, tricycle, camionnette). La camionnette fait les commandes de plus de 500 kg, dont le parcours de démo (12 sacs de riz, 600 kg).
 - `tarifs-livraison.json` : tarif fixe par commune et par véhicule (moto pour moins de 50 kg, tricycle jusqu'à 500 kg, camionnette au-delà) pour Kaloum, Dixinn, Matam, Ratoma, Matoto. Montants factices.
 - `dossiers-verification.json` : 2 dossiers vendeurs en attente, pour l'écran admin.
-- Commandes de départ (`lib/depart.ts`), recréées au premier lancement et après « Réinitialiser la démo » : 3 commandes clôturées et 1 litige ouvert, pour qu'aucun écran admin ne soit vide.
+- Commandes de départ (`lib/depart.ts`), recréées au premier lancement et après « Réinitialiser la démo » : 3 commandes clôturées (dont une commande panier sucre + farine) et 1 litige ouvert, pour qu'aucun écran admin ne soit vide.
 
 Objets (simplifiés depuis le livre blanc, section 12) : Utilisateur, Vendeur, Produit, PalierPrix, DemandeDevis, OffreDevis, Commande, Transport, CodeRemise, Paiement, Litige.
 

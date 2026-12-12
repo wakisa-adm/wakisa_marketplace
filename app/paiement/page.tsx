@@ -9,7 +9,8 @@ import { Carte } from '@/components/Carte';
 import { EnTete } from '@/components/EnTete';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { Prix } from '@/components/Prix';
-import { quantiteAvecUnite } from '@/lib/catalogue';
+import { LignesCommande } from '@/components/LignesCommande';
+import { formatPoids } from '@/lib/format';
 import type { Paiement as Paiement_ } from '@/lib/types';
 
 type Mode = Paiement_['mode'];
@@ -92,25 +93,21 @@ function Contenu() {
   return (
     <div className="space-y-3">
       <Carte className="space-y-1 text-sm">
-        <p className="font-bold text-base">{commande.produitNom}</p>
-        {commande.offreId ? (
-          <>
-            <p className="text-slate-600">
-              Offre de {etat.grossistes.find((v) => v.id === commande.vendeurId)?.nom}
-            </p>
-            <div className="flex justify-between">
-              <span>{quantiteAvecUnite(commande.quantite, commande.unite)}</span>
-              <Prix montant={commande.sousTotal} className="font-semibold" />
-            </div>
-          </>
-        ) : (
-          <div className="flex justify-between">
-            <span>{quantiteAvecUnite(commande.quantite, commande.unite)} × </span>
-            <Prix montant={commande.prixUnitaire} className="font-semibold" />
+        <p className="text-slate-600">
+          {commande.offreId ? 'Offre de ' : ''}
+          {etat.grossistes.find((v) => v.id === commande.vendeurId)?.nom}
+        </p>
+        <LignesCommande commande={commande} prix />
+        {commande.lignes.length > 1 ? (
+          <div className="flex justify-between border-t border-slate-200 pt-1">
+            <span>Marchandises</span>
+            <Prix montant={commande.sousTotal} className="font-semibold" />
           </div>
-        )}
+        ) : null}
         <div className="flex justify-between gap-3">
-          <span>Livraison ({commande.commune})</span>
+          <span>
+            Livraison ({commande.commune}, {formatPoids(commande.poidsTotalKg)})
+          </span>
           {commande.livraisonAConvenir ? (
             <span className="font-semibold text-right">À convenir avec le vendeur</span>
           ) : (
