@@ -1,0 +1,22 @@
+[
+  {
+    "id": "boutiquier-1",
+    "nom": "Boutique Diallo (démo)",
+    "boutique": "Alimentation Carrefour Cosa",
+    "quartier": "Cosa",
+    "commune": "Ratoma",
+    "telephone": "+224 621 00 02 01",
+    "repere": "En face de la station-service Cosa",
+    "fictif": true
+  },
+  {
+    "id": "boutiquier-2",
+    "nom": "Boutique Camara (démo)",
+    "boutique": "Mini-marché Enta",
+    "quartier": "Enta Marché",
+    "commune": "Matoto",
+    "telephone": "+224 621 00 02 02",
+    "repere": "Près du rond-point d'Enta",
+    "fictif": true
+  }
+]

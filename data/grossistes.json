@@ -1,0 +1,38 @@
+[
+  {
+    "id": "grossiste-a",
+    "nom": "Comptoir Madina A",
+    "quartier": "Marché de Madina, secteur Avaria",
+    "commune": "Matam",
+    "telephone": "+224 620 00 01 01",
+    "verifie": true,
+    "categories": ["riz", "sucre", "farine"],
+    "mobileMoney": "Orange Money",
+    "description": "Grossiste fictif (démo) spécialisé en riz, sucre et farine au marché de Madina.",
+    "fictif": true
+  },
+  {
+    "id": "grossiste-b",
+    "nom": "Dépôt Céréales B",
+    "quartier": "Madina Dispensaire",
+    "commune": "Matam",
+    "telephone": "+224 620 00 01 02",
+    "verifie": true,
+    "categories": ["riz", "oignons", "sucre", "farine"],
+    "mobileMoney": "Areeba",
+    "description": "Grossiste fictif (démo) en sacs de céréales et oignons en gros.",
+    "fictif": true
+  },
+  {
+    "id": "grossiste-c",
+    "nom": "Négoce Kaloum C",
+    "quartier": "Madina Marché Central",
+    "commune": "Matam",
+    "telephone": "+224 620 00 01 03",
+    "verifie": true,
+    "categories": ["huile", "lait", "tomate", "riz"],
+    "mobileMoney": "Orange Money",
+    "description": "Grossiste fictif (démo) en riz, bidons d'huile, cartons de lait et concentré de tomate.",
+    "fictif": true
+  }
+]
