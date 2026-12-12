@@ -1,10 +1,10 @@
 'use client';
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { estAvantEnRoute } from '@/lib/commande';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
-import { ESPACE_PAR_ROLE } from '@/lib/roles';
+import { ESPACE_PAR_ROLE, roleDeLaPage } from '@/lib/roles';
 import { NOM_PLATEFORME } from '@/lib/reglages';
 import type { RoleDemo } from '@/lib/types';
 
@@ -78,9 +78,21 @@ function VoirCode() {
 }
 
 export function BandeauDemo() {
-  const { etat, changerRole, reinitialiserDemo } = useEtatDemo();
+  const { etat, pret, changerRole, reinitialiserDemo } = useEtatDemo();
   const [messageReset, setMessageReset] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+
+  // Le rôle suit la page : un lien partagé ouvre le bon rôle dans le bandeau.
+  // On n'agit qu'à l'arrivée sur une page, pour ne pas contredire le menu.
+  const roleActif = useRef(etat.roleActif);
+  roleActif.current = etat.roleActif;
+  useEffect(() => {
+    const roleImpose = roleDeLaPage(pathname);
+    if (pret && roleImpose && roleImpose !== roleActif.current) {
+      changerRole(roleImpose);
+    }
+  }, [pret, pathname, changerRole]);
 
   function handleRole(role: RoleDemo) {
     changerRole(role);

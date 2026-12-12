@@ -1,0 +1,3 @@
+# Prototype de démonstration avec de fausses données : ne pas indexer.
+User-agent: *
+Disallow: /

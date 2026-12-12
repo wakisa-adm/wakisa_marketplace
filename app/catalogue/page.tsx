@@ -9,12 +9,15 @@ import { EnTete } from '@/components/EnTete';
 import { useEtatDemo } from '@/components/EtatDemoProvider';
 import { Prix } from '@/components/Prix';
 import { VignetteProduit } from '@/components/VignetteProduit';
+import { useMaintenant } from '@/components/useMaintenant';
 import {
   CATEGORIES,
   COMMUNES,
   filtrerProduits,
   prixLePlusBas,
+  quantiteAvecUnite,
 } from '@/lib/catalogue';
+import { demandeAvecOffres } from '@/lib/devis';
 import { LIBELLES_STATUT } from '@/lib/commande';
 import type { CategorieProduit, CommuneConakry } from '@/lib/types';
 
@@ -28,11 +31,38 @@ export default function Catalogue() {
     .filter((c) => c.boutiquierId === etat.boutiquiers[0]?.id)
     .sort((a, b) => b.creeLe.localeCompare(a.creeLe))[0];
   const vendeurs = new Map(etat.grossistes.map((v) => [v.id, v]));
+  // Rafraîchi chaque seconde : les offres simulées arrivent quelques secondes après la demande.
+  const maintenant = useMaintenant(1000);
+  const aChoisir = demandeAvecOffres(
+    etat.demandesDevis,
+    etat.offresDevis,
+    etat.boutiquiers[0]?.id,
+    maintenant
+  );
 
   return (
     <div className="min-h-screen pb-8">
       <EnTete titre="Catalogue gros" retourHref="/" />
       <main className="max-w-lg mx-auto px-4 py-4 space-y-3">
+        {aChoisir ? (
+          <Link href={`/devis?demande=${aChoisir.demande.id}`} className="block">
+            <Carte className="flex items-center justify-between gap-2 border-amber-300 bg-amber-50">
+              <span className="min-w-0">
+                <span className="block font-semibold">
+                  {aChoisir.nombre} offre{aChoisir.nombre > 1 ? 's' : ''} reçue
+                  {aChoisir.nombre > 1 ? 's' : ''} sur votre demande de devis
+                </span>
+                <span className="block text-xs text-slate-600 truncate">
+                  {aChoisir.demande.produitNom} ·{' '}
+                  {quantiteAvecUnite(aChoisir.demande.quantite, aChoisir.demande.unite)}
+                </span>
+              </span>
+              <span className="shrink-0 text-sm font-semibold text-emerald-700">
+                Voir →
+              </span>
+            </Carte>
+          </Link>
+        ) : null}
         {derniere ? (
           <Link
             href={`/${derniere.statut === 'creee' ? 'paiement' : 'suivi'}?id=${derniere.id}`}

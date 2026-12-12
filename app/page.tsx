@@ -56,6 +56,13 @@ export default function AccueilVisiteur() {
             Se connecter
           </LienBouton>
         </div>
+
+        <Link
+          href="/demo-guidee"
+          className="block text-center text-xs text-slate-500 underline py-3"
+        >
+          Démo guidée
+        </Link>
       </main>
     </div>
   );

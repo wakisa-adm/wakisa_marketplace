@@ -8,6 +8,8 @@ import './globals.css';
 export const metadata: Metadata = {
   title: `${NOM_PLATEFORME} — Prototype démo gros (Conakry)`,
   description: `Prototype de démonstration ${NOM_PLATEFORME} : marketplace de gros entre grossistes et boutiquiers à Conakry.`,
+  // Fausses données sous le nom de la plateforme : jamais dans les moteurs de recherche.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

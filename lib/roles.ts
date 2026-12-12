@@ -16,6 +16,29 @@ export const ESPACE_PAR_ROLE: Record<RoleDemo, string> = {
   admin: '/admin/commandes',
 };
 
+/** Premier segment de l'adresse → rôle. Les pages publiques n'y sont pas. */
+const ROLE_PAR_SECTION: Record<string, RoleDemo> = {
+  admin: 'admin',
+  grossiste: 'grossiste',
+  transporteur: 'transporteur',
+  catalogue: 'boutiquier',
+  produit: 'boutiquier',
+  devis: 'boutiquier',
+  paiement: 'boutiquier',
+  suivi: 'boutiquier',
+  refus: 'boutiquier',
+};
+
+/**
+ * Rôle imposé par une page (lien partagé, adresse tapée).
+ * null pour les pages publiques (/, /profil, /connexion, /argent-protege,
+ * /demo-guidee) : elles gardent le rôle actuel.
+ */
+export function roleDeLaPage(chemin: string): RoleDemo | null {
+  const section = chemin.split('/').filter(Boolean)[0] ?? '';
+  return ROLE_PAR_SECTION[section] ?? null;
+}
+
 export function estRoleDemo(valeur: string | null): valeur is RoleDemo {
   return (
     valeur === 'boutiquier' ||

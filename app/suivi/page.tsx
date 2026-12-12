@@ -93,6 +93,7 @@ function Contenu() {
           <p className="text-sm text-slate-700">
             Vérifiez la marchandise avant de donner votre code.
           </p>
+          <p className="text-xs text-slate-500">Démo : code et QR fictifs.</p>
         </Carte>
       ) : null}
 

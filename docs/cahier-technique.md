@@ -19,6 +19,10 @@ Le prototype doit aussi :
   - **Réinitialiser la démo** : remet les données de départ.
 - Les comptes de démo existent déjà (voir Données). La connexion se fait avec n'importe quel numéro, et le « code SMS » s'affiche à l'écran (toujours `1234`).
 - Tout l'état est gardé dans le localStorage du navigateur. Chaque testeur a donc sa propre démo.
+- **Le rôle suit la page** : une page ouverte par son adresse (lien partagé) met le bandeau sur le bon rôle (`/admin` → équipe Wakisa, `/grossiste` → grossiste, `/transporteur` → transporteur, pages d'achat → boutiquier). Les pages publiques (accueil, profil, connexion, argent protégé, démo guidée) gardent le rôle actuel.
+- **Démo guidée** (`/demo-guidee`) : lien discret sur l'accueil, qui rappelle les 6 étapes du parcours de la section 4, avec un lien vers l'écran de départ de chaque rôle.
+- Sur le catalogue, un rappel « N offre(s) reçue(s) sur votre demande de devis → Voir » mène à la liste des offres, à côté de « Ma dernière commande ».
+- La démo n'est **pas indexée** par les moteurs de recherche (balise `noindex` sur toutes les pages, `robots.txt` qui interdit tout) : ce sont de fausses données.
 
 ## 3. Écrans du prototype (22 + 6 en option)
 

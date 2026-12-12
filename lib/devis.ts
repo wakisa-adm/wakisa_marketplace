@@ -94,6 +94,34 @@ export function estExpiree(demande: DemandeDevis, maintenant = Date.now()): bool
   return demande.statut === 'ouverte' && maintenant >= Date.parse(demande.expireLe);
 }
 
+/**
+ * Dernière demande ouverte du boutiquier qui a des offres déjà visibles,
+ * avec leur nombre. null s'il n'y en a pas (ou avant l'affichage : maintenant = 0).
+ */
+export function demandeAvecOffres(
+  demandes: DemandeDevis[],
+  offres: OffreDevis[],
+  boutiquierId: string | undefined,
+  maintenant: number
+): { demande: DemandeDevis; nombre: number } | null {
+  if (!boutiquierId || maintenant === 0) return null;
+  const ouvertes = demandes
+    .filter(
+      (d) =>
+        d.boutiquierId === boutiquierId &&
+        d.statut === 'ouverte' &&
+        !estExpiree(d, maintenant)
+    )
+    .sort((a, b) => b.creeLe.localeCompare(a.creeLe));
+  for (const demande of ouvertes) {
+    const nombre = offres.filter(
+      (o) => o.demandeId === demande.id && Date.parse(o.visibleLe) <= maintenant
+    ).length;
+    if (nombre > 0) return { demande, nombre };
+  }
+  return null;
+}
+
 /** Vrai si le grossiste connecté peut encore répondre à cette demande. */
 export function peutRepondre(demande: DemandeDevis, offres: OffreDevis[]): boolean {
   return (
