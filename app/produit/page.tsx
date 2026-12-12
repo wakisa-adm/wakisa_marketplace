@@ -75,7 +75,9 @@ function FicheProduit() {
           {vendeur?.verifie ? <BadgeVerifie /> : null}
         </div>
       </div>
-      <p className="text-sm text-slate-700">{produit.description}</p>
+      {produit.description ? (
+        <p className="text-sm text-slate-700">{produit.description}</p>
+      ) : null}
 
       <Carte>
         <p className="text-sm font-semibold mb-2">Prix par palier</p>

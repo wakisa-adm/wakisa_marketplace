@@ -21,3 +21,11 @@ export const OFFRES_FACTICES = [
   { apresMs: 3000, coefficientPrix: 0.99, delaiPreparationH: 48 },
   { apresMs: 7000, coefficientPrix: 1.015, delaiPreparationH: 24 },
 ];
+/** Unités de vente proposées au grossiste, avec le poids prérempli d’une unité. */
+export const UNITES_PRODUIT = [
+  { unite: 'sac', poidsKg: 50 },
+  { unite: 'carton', poidsKg: 10 },
+  { unite: 'bidon', poidsKg: 19 },
+];
+export const NB_PALIERS_MAX = 3;
+export const DUREE_SCAN_DEMO_MS = 2000;

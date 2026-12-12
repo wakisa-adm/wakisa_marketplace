@@ -95,6 +95,8 @@ export interface Produit {
   quantiteMin: number;
   monnaie: MonnaieSupportee;
   image: string;
+  /** Photo ajoutée par le grossiste (simulée : aucun fichier). */
+  photoSimulee?: boolean;
   description: string;
   paliers: PalierPrix[];
   fictif: true;

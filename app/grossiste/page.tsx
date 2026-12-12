@@ -32,7 +32,7 @@ export default function EspaceGrossiste() {
   const aPreparer = etat.commandes.filter(
     (c) =>
       c.vendeurId === GROSSISTE_DEMO_ID &&
-      (c.statut === 'payee' || c.statut === 'a_payer_livraison')
+      ['payee', 'a_payer_livraison', 'preparee'].includes(c.statut)
   );
 
   return (
@@ -43,6 +43,15 @@ export default function EspaceGrossiste() {
           <p className="text-sm">Chargement…</p>
         ) : (
           <>
+            <nav aria-label="Raccourcis" className="grid grid-cols-2 gap-2">
+              <LienBouton href="/grossiste/produits" variante="secondaire">
+                Mes produits
+              </LienBouton>
+              <LienBouton href="/grossiste/remise" variante="secondaire" className="text-center">
+                Remise au coursier
+              </LienBouton>
+            </nav>
+
             <section className="space-y-2">
               <h2 className="text-base font-bold">Devis à traiter ({aTraiter.length})</h2>
               {aTraiter.length === 0 ? (
@@ -83,6 +92,12 @@ export default function EspaceGrossiste() {
                     {quantiteAvecUnite(c.quantite, c.unite)} · {c.commune}
                   </p>
                   <p className="text-slate-600">{LIBELLES_STATUT[c.statut]}</p>
+                  <LienBouton
+                    href={`/grossiste/remise?id=${c.id}`}
+                    variante="secondaire"
+                  >
+                    {c.statut === 'preparee' ? 'Remettre au coursier' : 'Préparer'}
+                  </LienBouton>
                 </Carte>
               ))}
             </section>

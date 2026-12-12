@@ -1,4 +1,5 @@
 import { calculerCommission } from './devis';
+import { REGLE_PAIEMENT_VENDEUR } from './reglages';
 import type {
   Commande,
   CommuneConakry,
@@ -193,12 +194,39 @@ export function refuserCommande(commande: Commande, motif: string): Commande {
   };
 }
 
+/**
+ * Remise au coursier (scan du QR). Avec la règle « au_scan_retrait », le vendeur
+ * est payé ici, sauf paiement à la livraison : l’argent n’est pas encore encaissé.
+ */
+export function remettreAuCoursier(commande: Commande, note?: string): Commande {
+  const remise = changerStatut(commande, 'remise_coursier', note);
+  const { paiement } = remise;
+  if (
+    REGLE_PAIEMENT_VENDEUR !== 'au_scan_retrait' ||
+    !paiement ||
+    paiement.mode === 'livraison'
+  ) {
+    return remise;
+  }
+  return {
+    ...remise,
+    paiement: {
+      ...paiement,
+      vendeurPaye: true,
+      vendeurPayeLe: new Date().toISOString(),
+    },
+  };
+}
+
 /** Raccourci de démo : avance la commande jusqu'à « en_route » en passant par chaque étape. */
 export function simulerArriveeCoursier(commande: Commande): Commande {
   let courante = commande;
   for (const statut of ['preparee', 'remise_coursier', 'en_route'] as const) {
     if (rangSuivi(courante.statut) < rangSuivi(statut)) {
-      courante = changerStatut(courante, statut, 'Simulation (démo)');
+      courante =
+        statut === 'remise_coursier'
+          ? remettreAuCoursier(courante, 'Simulation (démo)')
+          : changerStatut(courante, statut, 'Simulation (démo)');
     }
   }
   return courante;

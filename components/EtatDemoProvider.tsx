@@ -9,9 +9,11 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  changerStatut,
   creerCommande as construireCommande,
   payerCommande as payer,
   refuserCommande as refuser,
+  remettreAuCoursier as remettre,
   simulerArriveeCoursier as simuler,
 } from '@/lib/commande';
 import { coutLivraison } from '@/lib/catalogue';
@@ -60,6 +62,9 @@ interface ContexteEtatDemo {
   ) => string;
   repondreDevis: (demandeId: string, prixTotal: number, delaiH: number) => void;
   choisirOffre: (offreId: string) => string | null;
+  enregistrerProduit: (produit: Produit) => void;
+  marquerPrete: (id: string) => void;
+  remettreAuCoursier: (id: string) => void;
   simulerArriveeCoursier: (id: string) => void;
   reinitialiserDemo: () => void;
 }
@@ -254,6 +259,35 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
     [etat, mettreAJourEtat]
   );
 
+  const enregistrerProduit = useCallback(
+    (produit: Produit) => {
+      mettreAJourEtat((precedent) => {
+        const existe = precedent.produits.some((p) => p.id === produit.id);
+        return {
+          ...precedent,
+          produits: existe
+            ? precedent.produits.map((p) => (p.id === produit.id ? produit : p))
+            : [...precedent.produits, produit],
+          // Une nouvelle catégorie vendue : le grossiste reçoit aussi ses devis.
+          grossistes: precedent.grossistes.map((v) =>
+            v.id === produit.vendeurId && !v.categories.includes(produit.categorie)
+              ? { ...v, categories: [...v.categories, produit.categorie] }
+              : v
+          ),
+        };
+      });
+    },
+    [mettreAJourEtat]
+  );
+  const marquerPrete = useCallback(
+    (id: string) => modifierCommande(id, (c) => changerStatut(c, 'preparee')),
+    [modifierCommande]
+  );
+  const remettreAuCoursier = useCallback(
+    (id: string) => modifierCommande(id, (c) => remettre(c)),
+    [modifierCommande]
+  );
+
   const reinitialiserDemo = useCallback(() => {
     const initial = reinitialiserStorage();
     setEtat(initial);
@@ -275,6 +309,9 @@ export function EtatDemoProvider({ children }: { children: ReactNode }) {
         publierDemande,
         repondreDevis,
         choisirOffre,
+        enregistrerProduit,
+        marquerPrete,
+        remettreAuCoursier,
         reinitialiserDemo,
       }}
     >
